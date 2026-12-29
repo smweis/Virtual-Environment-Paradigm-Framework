@@ -395,6 +395,11 @@
       "color": "#D95B2B",
       "summary": "A desktop virtual environment modeled on a real college campus. In the standard procedure, people follow arrows along two main routes, learning four named buildings on each, then two routes that connect them. They then point to the buildings from each location and arrange overhead views of them into a map. Ranges and multiple answers include published variations, such as free exploration and immersive VR.",
       "source": "Weisberg, S. M., Schinazi, V. R., Newcombe, N. S., Shipley, T. F., & Epstein, R. A. (2014). Variations in cognitive maps: Understanding individual differences in navigation. https://doi.org/10.1037/a0035261"
+    },
+    {
+      "id": "test",
+      "name": "test",
+      "color": "#2563EB"
     }
   ],
   "values": {
@@ -403,6 +408,9 @@
         "min": 4,
         "max": 7
       },
+      "d_scale": 1,
+      "d_complex": 2,
+      "d_cue": 3,
       "d_fam": 2,
       "d_learnstruct": {
         "min": 2,
@@ -418,6 +426,10 @@
         0,
         1
       ],
+      "d_refframe": [
+        0,
+        1
+      ],
       "d_knowledge": [
         1,
         2
@@ -426,18 +438,11 @@
         "min": 1,
         "max": 4
       },
+      "d_realism": 7,
       "d_immersion": {
         "min": 1,
         "max": 7
       },
-      "d_scale": 1,
-      "d_complex": 2,
-      "d_cue": 3,
-      "d_refframe": [
-        0,
-        1
-      ],
-      "d_realism": 7,
       "d_motor": [
         0,
         1,
@@ -453,6 +458,10 @@
         1,
         2
       ]
+    },
+    "test": {
+      "d_purpose": 3,
+      "d_scale": 1
     }
   },
   "evidence": {
@@ -472,7 +481,8 @@
           "source": "Weisberg & Schinazi (2026), Table 1"
         }
       ]
-    }
+    },
+    "test": {}
   },
   "migrationNote": "Illustrative example placements only. Purpose (Procedural–Functional) is modeled as a continuous 1–7 axis; Perspective and Reference Frame use discrete categories."
 }
