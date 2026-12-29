@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Virtual Environment Paradigm Framework — Editor</title>
+<style>
+:root{--ink:#161a23;--muted:#657084;--paper:#fbfbfa;--card:#fff;--band:#eef1f7;--rule:#c9cfda;--strong:#9aa3b5;--accent:#3a5a8c;--soft:#e8eef7;--danger:#a4392f;--radius:8px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;line-height:1.45}
+.wrap{max-width:1320px;margin:auto;padding:24px 28px 60px}
+.header{display:flex;justify-content:space-between;align-items:end;gap:18px;margin:0 0 20px}
+h1{font-size:27px;letter-spacing:-.035em;margin:0;line-height:1.15}
+h2{font-size:20px;margin:0 0 5px;letter-spacing:-.02em} h3{font-size:15px;margin:0 0 7px} h4{font-size:14px;margin:0 0 8px}
+p{margin:0 0 12px}.muted{color:var(--muted);font-size:13px}.small{font-size:12px}.status{color:var(--muted);font-size:12px;min-height:17px;text-align:right}
+.nav{display:flex;flex-wrap:wrap;align-items:center;gap:5px;border-bottom:1px solid var(--rule);margin-bottom:15px}
+.nav button{border:0;border-bottom:3px solid transparent;background:none;color:var(--muted);border-radius:0;padding:10px 13px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;white-space:nowrap}
+.nav button.active{border-bottom-color:var(--accent);color:var(--accent)}
+.nav button:hover{background:var(--soft)} .nav .spacer{flex:1}
+.btn{cursor:pointer;font-family:inherit;color:var(--ink);font-weight:600;font-size:13px;padding:7px 12px;background:#fff;border:1px solid var(--strong);border-radius:6px}
+.btn:hover{background:var(--soft);border-color:var(--accent)}.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}.btn.danger{color:var(--danger)}.btn.small{font-size:12px;padding:4px 8px}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.viewhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 12px}.viewhead p{margin:4px 0 0}
+.panel{background:#fff;border:1px solid var(--rule);border-radius:var(--radius);padding:18px 20px;margin-bottom:15px}
+.chart-shell{background:white;border:1px solid var(--rule);border-radius:var(--radius);padding:12px;margin-bottom:14px;overflow-x:auto}
+.chart-shell svg{display:block;width:100%;height:auto;min-width:830px;touch-action:pan-y}
+svg [data-def]{cursor:pointer}svg [data-def]:hover .cellbg,svg [data-def]:focus .cellbg{fill:#dbe7f6} svg .dot{cursor:grab;touch-action:none}
+svg .dot:active{cursor:grabbing}
+svg [data-drag]{cursor:grab;touch-action:none}svg [data-drag]:active{cursor:grabbing}
+svg [data-drag="min"],svg [data-drag="max"]{cursor:ew-resize}svg [data-axis="y"][data-drag="min"],svg [data-axis="y"][data-drag="max"]{cursor:ns-resize}
+svg.remove-mode [data-drag]{cursor:crosshair}svg.remove-mode [data-drag]:hover{stroke:#a4392f;stroke-width:2.5}
+svg [data-place]{cursor:crosshair;touch-action:none}svg [data-place]:hover .placehit{fill:#e8eef7;fill-opacity:.55}
+.placementbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:8;border:1px solid var(--rule);border-radius:7px;background:#fff;padding:10px 13px;margin:0 0 12px;box-shadow:0 3px 8px #161a2308}
+.placementbar label{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--muted);font-weight:600}.placementbar select{max-width:240px;font-size:13px}
+
+.definition{min-height:98px}.def-top{display:flex;align-items:start;justify-content:space-between;gap:12px}
+.tag{display:inline-block;border:1px solid var(--rule);color:var(--accent);background:var(--soft);border-radius:5px;padding:2px 7px;font-size:11px;font-weight:600}
+.anchor-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin-top:12px}
+.anchor-card{padding:9px 11px;border:1px solid var(--rule);border-radius:5px;background:#fdfdfc;font-size:12px}.anchor-card strong{display:block;margin-bottom:3px}.anchor-card p{margin:0;color:var(--muted)}
+.note{background:var(--band);padding:10px 12px;border-radius:6px;font-size:12.5px;color:#4e5a6c;margin:10px 0}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.row+.row{margin-top:8px}.row .grow{flex:1;min-width:185px}
+input,select,textarea{font:inherit;color:var(--ink);background:#fff;border:1px solid var(--rule);padding:7px 9px;border-radius:5px;min-width:0}input[type=color]{height:33px;width:48px;padding:3px}input[type=checkbox]{accent-color:var(--accent);margin:0}
+textarea{resize:vertical;min-height:64px;width:100%}label.field{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);min-width:0}.field input,.field select,.field textarea{font-size:13px;color:var(--ink);width:100%}
+.group-editor{margin:14px 0;border:1px solid var(--rule);border-radius:7px;overflow:hidden}.group-bar{display:flex;align-items:center;flex-wrap:wrap;gap:8px;background:var(--band);padding:10px 12px}.group-bar input{flex:1;min-width:180px;font-weight:650}.dimension-editor{padding:13px 14px;border-top:1px solid var(--rule)}
+.dimension-editor .fields{display:grid;grid-template-columns:minmax(180px,1fr) minmax(150px,1fr) minmax(225px,1.4fr);gap:10px;align-items:start}
+.dimension-editor .desc-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:9px}.dimension-editor .desc-fields label:only-child{grid-column:span 2}
+.table-scroll{overflow-x:auto;border:1px solid var(--rule);border-radius:6px}.data-table{width:100%;border-collapse:collapse;font-size:13px}.data-table th,.data-table td{border-bottom:1px solid var(--rule);border-right:1px solid var(--rule);padding:9px 11px;vertical-align:top;text-align:left}.data-table tr:last-child td{border-bottom:0}.data-table th:last-child,.data-table td:last-child{border-right:0}.data-table th{background:#f6f7fa;min-width:160px}.data-table th:first-child{min-width:195px}.data-table .grouprow td{background:var(--band);font-weight:700;color:var(--accent);padding:8px 10px}.data-table input[type=text],.data-table select{width:100%;max-width:270px}.data-table .multi{display:grid;gap:5px}.data-table .multi label{display:flex;align-items:center;gap:6px}.swatch{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.evidence{background:#fff;border:1px solid var(--rule);border-radius:7px;margin:10px 0;overflow:hidden}.evidence>summary{cursor:pointer;background:var(--band);padding:11px 15px;font-size:14px;font-weight:700;list-style-position:inside}.evidence-inner{padding:13px 15px}
+.evidence-paradigm{border:1px solid var(--rule);border-radius:6px;margin:10px 0;padding:12px}.evidence-paradigm:last-child{margin-bottom:0}
+.evidence-title{display:flex;justify-content:space-between;align-items:center;gap:10px}.record{border-top:1px solid var(--rule);padding:12px 0;margin:10px 0 0}.record-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}.record-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(225px,1fr));gap:9px}.record-fields textarea{min-height:70px}
+.jsonbox{font-family:ui-monospace,Consolas,monospace;font-size:12px;min-height:240px;white-space:pre}
+[hidden]{display:none!important}
+.empty{padding:16px;color:var(--muted);border:1px dashed var(--rule);border-radius:6px;text-align:center}
+@media(max-width:750px){.wrap{padding:17px 12px 32px}.header,.viewhead{display:block}.status{text-align:left;margin-top:7px}.viewhead .actions{margin-top:10px}.nav{gap:0}.nav button{font-size:12px;padding:8px 9px}.panel{padding:14px 12px}.dimension-editor .fields,.dimension-editor .desc-fields{grid-template-columns:1fr}.dimension-editor .desc-fields label:only-child{grid-column:auto}.chart-shell{padding:4px}}
+@media print{.nav,.viewhead,.definition,.status,.evidence,.note,.placementbar{display:none!important}.wrap{padding:0;max-width:none}.header{display:none}.chart-shell{border:0;padding:0;overflow:visible}.chart-shell svg{min-width:0}}
+</style>
+</head>
+<body>
+<main class="wrap">
+ <header class="header"><div><h1>Virtual Environment Paradigm Framework</h1><p class="muted" style="margin:5px 0 0">Framework overview and comparative typology editor</p></div><div class="status" id="status" aria-live="polite"></div></header>
+ <nav class="nav" aria-label="Editor views">
+  <button data-view="overview" class="active">Framework overview</button><button data-view="compare">Compare paradigms</button><button data-view="data">Data table</button>
+  <div class="spacer"></div>
+  <button data-view="dimensions">Edit dimensions</button><button data-view="paradigms">Edit paradigms</button><button data-view="json">Import / export</button>
+ </nav>
+ <section id="view"></section>
+</main>
+<script>
+'use strict';
+const COLORS={ink:'#161a23',muted:'#657084',paper:'#fbfbfa',card:'#ffffff',band:'#eef1f7',rule:'#c9cfda',strong:'#9aa3b5',accent:'#3a5a8c',soft:'#e8eef7'};
+const TYPE_NAMES={continuum:'Continuum · 1–7',ordinal:'Ordered categories',category:'Single category',multi:'Multiple categories',evidence:'Structured evidence'};
+const PALETTE=['#D9772F','#4D6FB0','#2F8F5B','#8B5CF6','#C2185B','#B8860B','#0F9AA8','#6B4C9A'];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=p=>p+'_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7);
+const deep=o=>JSON.parse(JSON.stringify(o));
+const has=v=>v!==undefined&&v!==null&&v!=='';
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const isRange=v=>v&&typeof v==='object'&&!Array.isArray(v)&&Number.isInteger(v.min)&&Number.isInteger(v.max);
+const normRange=v=>({min:clamp(Math.min(v.min,v.max),1,7),max:clamp(Math.max(v.min,v.max),1,7)});
+const isHex=s=>/^#[0-9a-f]{6}$/i.test(s);
+const safeId=s=>typeof s==='string'&&/^[a-zA-Z0-9_-]+$/.test(s);
+const sections={purpose:'Purpose',core:'Core properties',secondary:'Secondary properties'};
+function fld(id,label){return {id,label}}
+function dim(id,groupId,label,type,anchors,definition,anchorNotes=[],fields=[]){return {id,groupId,label,type,anchors,definition,anchorNotes,fields}}
+function defaultState(){
+ const groups=[
+  {id:'g_purpose',name:'Purpose',section:'purpose'},
+  {id:'g_env',name:'Properties of the Environment',section:'core'},
+  {id:'g_learn',name:'Properties of the Learning Procedure',section:'core'},
+  {id:'g_task',name:'Properties of the Task(s)',section:'core'},
+  {id:'g_interaction',name:'Properties of the Interaction',section:'core'},
+  {id:'g_secondary',name:'Secondary properties',section:'secondary'}
+ ];
+ const dimensions=[
+  dim('d_purpose','g_purpose','Purpose','multi',['Procedural measurement','Functional measurement'],'Whether the paradigm isolates a specific process, strategy, or representation (procedural measurement), evaluates successful navigation regardless of the means used (functional measurement), or serves both purposes. The intended scientific inference determines the appropriate configuration of other properties.'),
+  dim('d_scale','g_env','Scale','ordinal',['Vista','Environmental','Geographical'],'The navigationally relevant extent of the space, including whether knowledge of the space can be acquired from one viewpoint or requires moving between locations.',['The space can be apprehended from a single viewpoint.','Learning the space requires moving between distinct locations.','The space exceeds what an individual can readily traverse through ordinary locomotion.']),
+  dim('d_complex','g_env','Environmental Complexity','ordinal',['Very low','Low','Moderate','High','Very high'],'The extent to which the spatial organization can be readily understood or mapped onto an existing schema, versus requiring experience to learn its structure. These qualitative anchors are provisional.'),
+  dim('d_cue','g_env','Cue Richness','ordinal',['Minimal','Low','Moderate','High','Very high'],'The range of navigational strategies and spatial representations afforded by the available cues, rather than their abundance or diversity alone.',[
+   'Few or no distinctive environmental cues provide reliable spatial information.',
+   'Cues provide limited spatial information and support a narrow range of navigational strategies or representations.',
+   'Multiple sources of spatial information enable alternative strategies or representations.',
+   'Complementary spatial information across locations and scales supports a range of strategies and representations.',
+   'Extensive, complementary, and redundant spatial information supports multiple strategies and representations across much of the environment.'
+  ]),
+  dim('d_fam','g_env','Familiarity','continuum',['Novel','Familiar'],'The extent to which participants already know the environment, recognize it as an existing place, or can use familiar spatial schemas or elements.'),
+  dim('d_learnstruct','g_learn','Learning Structure','continuum',['Constrained','Open-ended'],'The extent to which exposure during learning follows predetermined paths, locations, or sequences versus allowing relatively open exploration.'),
+  dim('d_scaffold','g_learn','Scaffolding','continuum',['Minimal','Extensive'],'The extent to which learning is supported through staged exposure, graduated difficulty, instructions, practice, or other supports.'),
+  dim('d_guidance','g_learn','Guided/Unguided','continuum',['Unguided','Guided'],'The extent to which explicit guidance directs participants through the environment, independently of how constrained or open the learning structure is.'),
+  dim('d_tools','g_learn','Tools Available/Unavailable','continuum',['None','Many'],'The availability of additional aids to acquire environmental knowledge, such as maps, compasses, directions, beacons, or alternative views.'),
+  dim('d_perspective','g_task','Perspective','multi',['Navigator-level',"Bird’s-eye"],'The viewpoint from which spatial knowledge must be accessed or expressed, including ground-level and survey perspectives and transformations between them.'),
+  dim('d_refframe','g_task','Reference Frame','multi',['Egocentric','Allocentric'],'The coordinate system in which spatial information must be represented or reported, relative to the navigator or to the environment.'),
+  dim('d_knowledge','g_task','Landmark/Route/Survey Knowledge','multi',['Landmark','Route','Survey'],'The type or types of spatial knowledge primarily assessed by the task. Multiple types may be probed within a single VEP.'),
+  dim('d_dynamic','g_task','Static/Dynamic','continuum',['Static','Dynamic'],'The extent to which the task involves stationary judgments versus active movement or changing spatial information.'),
+  dim('d_realism','g_interaction','Realism','continuum',['Low','High'],'The extent to which the virtual environment is rendered or behaves like a plausible real environment. Greater realism is not necessarily preferable for a given research purpose.'),
+  dim('d_immersion','g_interaction','Immersion','continuum',['Low','High'],'The extent to which the display and interaction system surround the participant and support sensory engagement with the virtual environment.'),
+  dim('d_motor','g_interaction','Motor Interface','multi',['Passive viewing','Keyboard / mouse','Joystick / gamepad','Hand-held VR controller','Specialized simulator','Body / head movement','Physical locomotion','Gaze / BCI','Other'],'The physical device or action through which participants generate or control simulated movement. Passive exposure may require no control. Multiple interfaces can be present.'),
+  dim('d_locomotion_mode','g_interaction','Mode of Locomotion','multi',['Walking / running','Cycling','Driving / riding','Flying','Swimming','Teleportation','Other','No locomotion'],'How movement is instantiated in the virtual environment, independently of the physical actions or devices that control it. Modes may differ in dynamics and constraints.'),
+  dim('d_selfmotion','g_interaction','Self-Motion Cues','multi',['Visual','Vestibular','Proprioceptive','Auditory','Haptic'],'Sensory information available to estimate changes in position or orientation. Availability and correspondence may be manipulated even with the same motor interface and mode of locomotion.'),
+  dim('d_deploy','g_secondary','Ease of Deployment','evidence',[],'Practical considerations affecting deployment, such as access, hardware, installation, training, administration time, maintenance, and population-specific constraints.',[],[
+   fld('availability','Availability / access'),fld('requirements','Hardware / software requirements'),fld('setup','Setup / technical support'),fld('burden','Administration time / burden'),fld('constraints','Other practical constraints'),fld('source','Source / notes')
+  ]),
+  dim('d_psych','g_secondary','Psychometric Properties','evidence',[],'Measurement quality of specific outcome measures in particular populations and contexts, including reliability, normative data, sensitivity, and validity evidence. Evidence is reported rather than reduced to a single score.',[],[
+   fld('outcome','Outcome measure'),fld('population','Population / sample / protocol'),fld('reliability','Reliability (e.g., test–retest, internal consistency)'),fld('validity','Validity evidence / intended inference'),fld('sensitivity','Sensitivity / floor and ceiling effects'),fld('norms','Normative data'),fld('source','Citation / DOI / source'),fld('notes','Additional qualifications')
+  ])
+ ];
+ const paradigms=[{id:'p_silcton',name:'Virtual Silcton',color:PALETTE[0]},{id:'p_space',name:'SPACE',color:PALETTE[1]},{id:'p_shq',name:'Sea Hero Quest',color:PALETTE[2]}];
+ // Preserve v3 placements only where the old scale and interpretation still apply.
+ // The examples are schematic, not validated classifications.
+ const values={
+  p_silcton:{d_fam:2,d_learnstruct:{min:2,max:7},d_scaffold:5,d_guidance:{min:1,max:7},d_tools:3,d_perspective:[0,1],d_knowledge:[1,2],d_dynamic:{min:1,max:4},d_immersion:{min:1,max:7}},
+  p_space:{d_fam:1,d_learnstruct:2,d_scaffold:6,d_guidance:6,d_tools:4,d_perspective:[0,1],d_refframe:[0,1],d_knowledge:[0,1,2],d_dynamic:{min:2,max:5},d_immersion:1},
+  p_shq:{d_fam:1,d_learnstruct:4,d_scaffold:4,d_guidance:3,d_tools:4,d_knowledge:[1,2],d_dynamic:6,d_immersion:1}
+ };
+ return {schemaVersion:4,classificationRevision:'discrete-v1',title:'Virtual Environment Paradigm Framework (VEPF)',comparisonTitle:'Comparative VEP profiles',subtitle:'Illustrative placements are schematic rather than quantitative. Empty rows or cells indicate that a classification has not been entered.',note:'',groups,dimensions,paradigms,values,evidence:{},migrationNote:'Example placements remain illustrative. Purpose, Perspective and Reference Frame use categories; earlier intermediate scores on those dimensions were left blank for review. Full endpoint-spanning example ranges are shown as both categories. New dimensions and secondary evidence remain unclassified.'};
+}
+let state=defaultState(),activeView='overview',selectedDim=null,lastGraphic='overview',expanded=new Set(),drag=null,activeParadigm=null,placementMode="dot",comparisonLayout="framework";
+const sectionGroups=k=>state.groups.filter(g=>g.section===k);
+const dimsFor=g=>state.dimensions.filter(d=>d.groupId===g.id);
+const findD=id=>state.dimensions.find(d=>d.id===id);
+const findG=id=>state.groups.find(g=>g.id===id);
+const findP=id=>state.paradigms.find(p=>p.id===id);
+const val=(p,d)=>state.values[p]?.[d];
+function setVal(p,d,v){state.values[p]??={};if(has(v)&&(!Array.isArray(v)||v.length))state.values[p][d]=v;else delete state.values[p][d]}
+const evRecords=(p,d)=>state.evidence[p]?.[d]??[];
+function setRecords(p,d,rs){state.evidence[p]??={};state.evidence[p][d]=rs}
+function setStatus(s){$('#status').textContent=s}
+function persist(){try{localStorage.setItem('vepf-v4-state',JSON.stringify(state));setStatus('Changes saved on this browser')}catch(e){setStatus('Export JSON to save changes')}}
+function restored(){try{const s=localStorage.getItem('vepf-v4-state');if(s){state=validateV4(JSON.parse(s));setStatus('Saved configuration restored')}}catch(e){setStatus('Starting with the default configuration')}}
+function wrapText(s,max){
+ const parts=String(s??'').replace(/\//g,'/\u200b').split(/\s+|\u200b/).filter(Boolean),out=[];let cur='';
+ for(const p of parts){const sep=cur&&cur.endsWith('/')?'':' ';const next=cur?cur+sep+p:p;if(next.length>max&&cur){out.push(cur);cur=p}else cur=next}
+ if(cur)out.push(cur);return out.length?out:[''];
+}
+function tx(x,y,s,cls='',anchor='middle',max=0,line=16){
+ const lines=max?wrapText(s,max):String(s).split('\n'),start=y-(lines.length-1)*line/2;
+ return `<text x="${x}" y="${start}" class="${cls}" text-anchor="${anchor}" dominant-baseline="middle">${lines.map((v,i)=>`<tspan x="${x}" y="${start+i*line}">${esc(v)}</tspan>`).join('')}</text>`;
+}
+function rect(x,y,w,h,fill=COLORS.card,stroke=COLORS.rule,rx=6,cls=''){return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}" stroke="${stroke}" class="${cls}"/>`}
+function line(x1,y1,x2,y2,stroke=COLORS.rule,w=1){return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${stroke}" stroke-width="${w}" stroke-linecap="round"/>`}
+function circ(x,y,r,fill,stroke='white',sw=1.6,attrs=''){return `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" ${attrs}/>`}
+function svgWrap(body,w,h,label){
+ return `<svg id="graphic" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${esc(label)}">
+ <style>text{font-family:Inter,Arial,Helvetica,sans-serif;fill:#161a23}.title{font-size:30px;font-weight:700;letter-spacing:-.4px}.section{font-size:19px;font-weight:700;fill:#3a5a8c}.group{font-size:19px;font-weight:700}.label{font-size:19px;font-weight:500}.small-svg{font-size:14px;fill:#657084}.rowlabel{font-size:15.5px;font-weight:650}.rowtype{font-size:11px;fill:#657084}.anchor{font-size:12px;fill:#4f5b6e}.mini-title{font-size:17px;font-weight:650}.mini-anchor{font-size:13px;fill:#4f5b6e}.legend{font-size:15px;font-weight:600}.dot{cursor:grab}.cellbg{transition:fill .12s}</style>
+ <rect width="${w}" height="${h}" fill="white"/>${body}</svg>`;
+}
+function defGroup(d,body,interactive=true){return interactive?`<g role="button" tabindex="0" aria-label="View definition: ${esc(d.label)}" data-def="${esc(d.id)}"><title>${esc(d.label)} — ${esc(d.definition)}</title>${body}</g>`:body}
+function buildOverview(interactive=true){
+ const W=1200,M=20,RW=W-M*2,LW=275;const titleLines=wrapText(state.title,70).length;let y=64+(titleLines-1)*34,body=tx(W/2,32+(titleLines-1)*17,state.title,'title','middle',70,34);
+ for(const section of ['purpose','core','secondary']){
+  const gs=sectionGroups(section).filter(g=>dimsFor(g).length);
+  if(!gs.length)continue;
+  if(section!=='purpose'){body+=tx(M,y+8,sections[section],'section','start');y+=26}
+  if(section==='secondary'){
+   const ds=gs.flatMap(dimsFor),cw=(RW-(ds.length-1)*12)/Math.max(1,ds.length),h=Math.max(68,Math.ceil(45/Math.max(1,cw/10))*18+24);
+   ds.forEach((d,i)=>{const x=M+i*(cw+12);body+=defGroup(d,rect(x,y,cw,h,COLORS.band,COLORS.rule,6,'cellbg')+tx(x+cw/2,y+h/2,d.label,'group','middle',Math.max(10,Math.floor(cw/9)),20),interactive)});
+   y+=h+14;continue
+  }
+  for(const g of gs){
+   const ds=dimsFor(g),cw=(RW-LW)/ds.length;const widest=Math.max(1,...ds.map(d=>wrapText(d.label,Math.max(10,Math.floor((cw-24)/10.2))).length));const h=section==='purpose'&&ds.length===1?73:Math.max(87,widest*21+28);
+   body+=rect(M,y,RW,h,COLORS.card,COLORS.rule,6);
+   // Soft group band with rounded left corners and straight inner edge.
+   body+=rect(M,y,LW,h,section==='purpose'?COLORS.soft:COLORS.band,'none',6);
+   body+=`<rect x="${M+LW-7}" y="${y}" width="7" height="${h}" fill="${section==='purpose'?COLORS.soft:COLORS.band}"/>`;
+   body+=line(M+LW,y,M+LW,y+h,COLORS.strong,1.15);
+   body+=tx(M+18,y+h/2,g.name,'group','start',25,19);
+   ds.forEach((d,i)=>{
+    const x=M+LW+cw*i;
+    let cell=rect(x+2,y+2,cw-4,h-4,'white','none',3,'cellbg');
+    if(section==='purpose'&&ds.length===1&&d.type==='continuum'&&d.anchors.length===2){
+     const cx=x+cw/2,trackL=cx-112,trackR=cx+112,cy=y+h/2;
+     cell+=tx(x+cw*.20,cy,d.anchors[0],'label','middle',27,19)+line(trackL,cy,trackR,cy,COLORS.accent,2)+circ(trackL,cy,5,'white',COLORS.accent,1.7)+circ(trackR,cy,5,'white',COLORS.accent,1.7)+tx(x+cw*.80,cy,d.anchors[1],'label','middle',27,19)
+    }else if(section==='purpose'&&ds.length===1&&(d.type==='multi'||d.type==='category')){
+     const catW=cw/d.anchors.length;
+     d.anchors.forEach((category,ci)=>{
+      const cx=x+catW*ci;
+      cell+=tx(cx+catW/2,y+h/2,category,'label','middle',Math.max(12,Math.floor((catW-24)/10.2)),19);
+      if(ci)cell+=line(cx,y+9,cx,y+h-9,COLORS.rule,1);
+     });
+    }else{
+     cell+=tx(x+cw/2,y+h/2,d.label,'label','middle',Math.max(10,Math.floor((cw-24)/10.2)),21)
+    }
+    body+=defGroup(d,cell,interactive);
+    if(i>0)body+=line(x,y+10,x,y+h-10,COLORS.rule,1);
+   });
+   y+=h+9;
+  }
+  y+=10
+ }
+ return svgWrap(body,W,y+5,'Schematic overview of the VEPF')
+}
+function categorySet(v){return Array.isArray(v)?[...new Set(v)]:has(v)?[v]:[]}
+function frac(d,v){return d.type==='continuum'?(v-1)/6:d.type==='ordinal'?(d.anchors.length<=1?.5:v/(d.anchors.length-1)):(v+.5)/Math.max(1,d.anchors.length)}
+function nearest(d,f){return d.type==='continuum'?clamp(Math.round(f*6)+1,1,7):d.type==='ordinal'?clamp(Math.round(f*(d.anchors.length-1)),0,d.anchors.length-1):clamp(Math.floor(f*d.anchors.length),0,d.anchors.length-1)}
+function valueText(d,v){return d.type==='continuum'?isRange(v)?v.min+'–'+v.max+' / 7':v+' / 7':d.anchors[v]??String(v)}
+function activeP(){
+ if(!findP(activeParadigm))activeParadigm=state.paradigms[0]?.id??null;
+ return findP(activeParadigm);
+}
+function rangeMarkup(a,b,py,color,did='',pid='',interactive=false,axis=null){
+ const attrs=mode=>interactive?`data-drag="${mode}" data-p="${pid}" data-d="${did}" data-py="${py}" ${axis?axisAttrs(axis):''}`:'';
+ return `<g class="range-mark" data-mark="1"><title>Drag the end handles to resize; drag the middle to move the range</title>${line(a,py,b,py,color,3.4)}${line(a,py-5,a,py+5,color,2)}${line(b,py-5,b,py+5,color,2)}${circ((a+b)/2,py,4.5,color,'white',1,attrs('move'))}${interactive?`<rect x="${Math.min(a,b)-5}" y="${py-6}" width="${Math.max(10,b-a+10)}" height="12" fill="transparent" ${attrs('move')}/>${circ(a,py,5.2,'white',color,1.7,attrs('min'))}${circ(b,py,5.2,'white',color,1.7,attrs('max'))}${circ(a,py,7,'transparent','none',0,attrs('min'))}${circ(b,py,7,'transparent','none',0,attrs('max'))}`:''}</g>`;
+}
+function buildComparison(interactive=true){
+ const W=1200,M=20,RW=W-2*M,X0=260,X1=1160,TW=X1-X0;
+ const titleLines=wrapText(state.comparisonTitle,70).length;let body=tx(M,32+(titleLines-1)*16,state.comparisonTitle,'title','start',70,32),y=65+(titleLines-1)*32;
+ const sub=[state.subtitle,state.note,'Connected tracks denote continua; separate cells indicate discrete levels or categories. Multiple categorical dots indicate multiple selections.'].filter(Boolean);
+ for(const s of sub){const lines=wrapText(s,143);body+=tx(M,y+(lines.length-1)*8,s,'small-svg','start',143,17);y+=lines.length*17+8}
+ let lx=M,ly=y+12;
+ for(const p of state.paradigms){const w=Math.max(110,p.name.length*8+45);if(lx+w>W-M&&lx>M){lx=M;ly+=25}
+ body+=circ(lx+7,ly,6,p.color,'white',1)+tx(lx+19,ly,p.name,'legend','start');lx+=w}
+ y=ly+30;
+ for(const section of ['purpose','core']){
+  if(section==='core'){body+=tx(M,y+5,'Core properties','section','start');y+=25}
+  for(const g of sectionGroups(section)){
+   const ds=dimsFor(g).filter(d=>d.type!=='evidence');if(!ds.length)continue;
+   body+=tx(M,y+13,g.name,'section','start',65,20);y+=31;
+   for(const d of ds){
+    const n=d.anchors.length,ordered=d.type==='ordinal'||d.type==='continuum',num=state.paradigms.length;
+    const dotRegion=Math.max(22,num*13+8),labelMax=d.type==='continuum'?30:Math.max(8,Math.floor(TW/Math.max(n,1)/6.7));
+    const labelLines=Math.max(1,...d.anchors.map(a=>wrapText(a,labelMax).length)),labelY=y+dotRegion+19;
+    const h=Math.max(72,dotRegion+labelLines*14+29,wrapText(d.label,26).length*17+38);
+    let row=rect(M,y,RW,h,'white',COLORS.rule,4);
+    row+=rect(M,y,224,h,COLORS.band,'none',4,'cellbg')+`<rect x="${M+217}" y="${y}" width="7" height="${h}" fill="${COLORS.band}"/>`;
+    row+=line(M+224,y,M+224,y+h,COLORS.rule);
+    let label=tx(M+13,y+h/2-8,d.label,'rowlabel','start',26,16)+tx(M+13,y+h/2+Math.max(13,wrapText(d.label,26).length*8),TYPE_NAMES[d.type],'rowtype','start',28,13);
+    if(interactive)row+=`<g role="button" tabindex="0" data-def="${d.id}" aria-label="Definition: ${esc(d.label)}"><title>${esc(d.definition)}</title>${label}</g>`;else row+=label;
+    const cy=y+dotRegion/2+6;
+    const active=activeP();
+    // The hit region is behind the plotted markers, so existing handles always win.
+    const canPlace=interactive&&placementMode!=='remove'&&active&&(d.type==='multi'||!has(val(active.id,d.id)));
+    const apy=active?cy+(state.paradigms.findIndex(p=>p.id===active.id)-(num-1)/2)*13:cy;
+    if(canPlace)row+=`<g data-place="1" data-d="${d.id}" data-p="${active.id}" data-py="${apy}"><title>${d.type==='multi'?'Click a category to toggle it':'Click or drag to add a placement'} for ${esc(active.name)}</title><rect class="placehit" x="${X0-12}" y="${y+2}" width="${TW+24}" height="${h-4}" rx="3" fill="transparent"/></g>`;
+    // Labels and guide lines are non-interactive and do not block the row hit region.
+    row+='<g pointer-events="none">';
+    if(d.type==='continuum'){
+     row+=line(X0,cy,X1,cy,COLORS.strong,1.5);
+     for(let i=1;i<=7;i++){const xx=X0+frac(d,i)*TW;row+=line(xx,cy-4,xx,cy+4,COLORS.strong,.85)}
+    }else{
+     for(let i=1;i<n;i++){const x=X0+(d.type==='ordinal'?(i-.5)/(n-1):i/n)*TW;row+=line(x,y+7,x,y+h-7,COLORS.rule,.75)}
+    }
+    d.anchors.forEach((a,i)=>{
+     const f=d.type==='continuum'?i/(n-1):frac(d,i),xx=X0+f*TW;
+     const align=ordered&&i===0?'start':ordered&&i===n-1?'end':'middle';
+     row+=tx(xx,labelY+(labelLines-1)*7,a,'anchor',align,labelMax,14);
+    });
+    row+='</g>';
+    state.paradigms.forEach((p,pi)=>{
+     const v=val(p.id,d.id);if(!has(v))return;
+     const py=cy+(pi-(num-1)/2)*13;
+     const attrs=`class="dot" data-drag="point" data-p="${p.id}" data-d="${d.id}" data-py="${py}"`;
+     if(d.type==='continuum'&&isRange(v)){
+      const r=normRange(v),a=X0+frac(d,r.min)*TW,b=X0+frac(d,r.max)*TW;
+      row+=rangeMarkup(a,b,py,p.color,d.id,p.id,interactive)
+     }else if(d.type==='multi'){
+      for(const i of categorySet(v)){if(Number.isInteger(i)&&i>=0&&i<n)row+=`<g data-mark="1"><title>${esc(p.name+': '+d.anchors[i])}</title>${circ(X0+frac(d,i)*TW,py,5.5,p.color,'white',1.2,interactive?`data-drag="multi" data-p="${p.id}" data-d="${d.id}" data-py="${py}" data-category="${i}"`:'')}</g>`}
+     }else if(Number.isInteger(v)){
+      row+=`<g data-mark="1"><title>${esc(p.name+': '+valueText(d,v))}</title>${circ(X0+frac(d,v)*TW,py,6,p.color,'white',1.6,interactive?attrs:'')}</g>`
+     }
+    });
+    body+=row;y+=h+5
+   }
+   y+=20
+  }
+ }
+ return svgWrap(body,W,y+8,'Comparison of VEP properties').replace('<svg id="graphic"',interactive&&placementMode==='remove'?'<svg class="remove-mode" id="graphic"':'<svg id="graphic"')
+}
+// Framework-aligned comparison: the same domain bands and dimension cells
+// as the overview, populated with small vertical dot/range plots.
+function axisAttrs(axis){return `data-axis="${axis.orient}" data-start="${axis.start}" data-end="${axis.end}" data-cross="${axis.cross}"`}
+function dragAttrs(mode,d,p,axis,category=null){
+ return `data-drag="${mode}" data-d="${d.id}" data-p="${p.id}" ${axisAttrs(axis)}${category===null?'':` data-category="${category}"`}`
+}
+function vRangeMarkup(a,b,px,color,did='',pid='',interactive=false,axis=null){
+ const attrs=mode=>interactive?`data-drag="${mode}" data-p="${pid}" data-d="${did}" ${axisAttrs(axis)}`:'';
+ return `<g class="range-mark" data-mark="1"><title>Drag either end to resize; drag the middle to move</title>${line(px,a,px,b,color,3.4)}${line(px-5,a,px+5,a,color,2)}${line(px-5,b,px+5,b,color,2)}${circ(px,(a+b)/2,4.5,color,'white',1)}${interactive?`<rect x="${px-6}" y="${Math.min(a,b)-5}" width="12" height="${Math.max(10,b-a+10)}" fill="transparent" ${attrs('move')}/>${circ(px,a,5,'white',color,1.6,attrs('min'))}${circ(px,b,5,'white',color,1.6,attrs('max'))}${circ(px,a,7,'transparent','none',0,attrs('min'))}${circ(px,b,7,'transparent','none',0,attrs('max'))}`:''}</g>`;
+}
+function frameworkPlot(d,x,y,cw,h,interactive){
+ const headerH=64,top=y+headerH+15,bottom=y+h-16;
+ const n=state.paradigms.length,ordered=d.type==='ordinal'||d.type==='continuum',mid=x+cw*.76;
+ const spacing=Math.min(13,Math.max(3,(cw*.33-15)/Math.max(n-1,1)));
+ const lane=i=>mid+(i-(n-1)/2)*spacing;
+ const anchorX=x+12,anchorWidth=Math.max(50,mid-x-n*spacing/2-20),anchorMax=Math.max(8,Math.floor(anchorWidth/7.1));
+ const axisFor=i=>({orient:'y',start:top,end:bottom,cross:lane(i)});
+ const yy=v=>top+frac(d,v)*(bottom-top);
+ let body='';
+ const titleMax=Math.max(10,Math.floor((cw-20)/9.5));
+ const title=rect(x+2,y+2,cw-4,headerH-4,'white','none',3,'cellbg')+tx(x+cw/2,y+headerH/2,d.label,'mini-title','middle',titleMax,19);
+ body+=defGroup(d,title,interactive)+line(x+10,y+headerH,x+cw-10,y+headerH,COLORS.rule,.8);
+ const ap=activeP();
+ if(interactive&&placementMode!=='remove'&&ap&&(d.type==='multi'||!has(val(ap.id,d.id)))){
+  const ai=state.paradigms.findIndex(p=>p.id===ap.id);
+  body+=`<g data-place="1" data-d="${d.id}" data-p="${ap.id}" ${axisAttrs(axisFor(ai))}><title>${d.type==='multi'?'Click a category to toggle it':'Click or drag to place'} for ${esc(ap.name)}</title><rect class="placehit" x="${x+3}" y="${y+headerH+2}" width="${cw-6}" height="${h-headerH-4}" rx="3" fill="transparent"/></g>`;
+ }
+ body+='<g pointer-events="none">';
+ if(d.type==='continuum'){
+  body+=line(mid,top,mid,bottom,COLORS.strong,1.15);
+  for(let v=1;v<=7;v++){const cy=yy(v);body+=line(mid-8,cy,mid+8,cy,COLORS.strong,.8)}
+ }else{
+  for(let i=1;i<d.anchors.length;i++){
+   const cy=top+(d.type==='ordinal'?(i-.5)/(d.anchors.length-1):i/d.anchors.length)*(bottom-top);body+=line(x+10,cy,x+cw-10,cy,COLORS.rule,.75)
+  }
+ }
+ d.anchors.forEach((a,i)=>{
+  const point=d.type==='continuum'?i===0?1:7:i;
+  body+=tx(anchorX,yy(point),a,'mini-anchor','start',anchorMax,13.5)
+ });
+ body+='</g>';
+ state.paradigms.forEach((p,i)=>{
+  const v=val(p.id,d.id);if(!has(v))return;
+  const axis=axisFor(i),px=axis.cross;
+  if(d.type==='continuum'&&isRange(v)){
+   const r=normRange(v);body+=vRangeMarkup(yy(r.min),yy(r.max),px,p.color,d.id,p.id,interactive,axis)
+  }else if(d.type==='multi'){
+   for(const cat of categorySet(v))if(Number.isInteger(cat)&&cat>=0&&cat<d.anchors.length){
+    body+=`<g data-mark="1"><title>${esc(p.name+': '+d.anchors[cat])}</title>${circ(px,yy(cat),5.6,p.color,'white',1.2,interactive?dragAttrs('multi',d,p,axis,cat):'')}</g>`
+   }
+  }else if(Number.isInteger(v)){
+   body+=`<g data-mark="1"><title>${esc(p.name+': '+valueText(d,v))}</title>${circ(px,yy(v),6,p.color,'white',1.3,interactive?dragAttrs('point',d,p,axis):'')}</g>`
+  }
+ });
+ return body
+}
+function frameworkPurposeCategories(d,x,y,w,h,interactive){
+ const n=state.paradigms.length,num=d.anchors.length,cw=w/num,cy=y+(h+35)/2;
+ const spacing=Math.min(13,(cw-20)/Math.max(1,n));
+ const axisFor=i=>({orient:'x',start:x,end:x+w,cross:cy});
+ const xx=v=>x+frac(d,v)*w;
+ const ap=activeP();let body='';
+ if(interactive&&placementMode!=='remove'&&ap&&(d.type==='multi'||!has(val(ap.id,d.id)))){
+  body+=`<g data-place="1" data-d="${d.id}" data-p="${ap.id}" ${axisAttrs(axisFor(state.paradigms.findIndex(p=>p.id===ap.id)))}><title>Click a purpose category for ${esc(ap.name)}</title><rect class="placehit" x="${x+3}" y="${y+3}" width="${w-6}" height="${h-6}" rx="3" fill="transparent"/></g>`
+ }
+ body+='<g pointer-events="none">';
+ d.anchors.forEach((a,i)=>{if(i)body+=line(x+cw*i,y+8,x+cw*i,y+h-8,COLORS.rule,1);body+=tx(xx(i),y+25,a,'mini-title','middle',Math.max(12,Math.floor((cw-20)/9.5)),18)});
+ body+='</g>';
+ // One category cell per nominal position; dots may occupy both cells, but no line connects them.
+ state.paradigms.forEach((p,i)=>{
+  const v=val(p.id,d.id);if(!has(v))return;
+  // Use vertical lanes so the horizontal snap geometry is identical for all paradigms.
+  const py=cy+(i-(n-1)/2)*spacing,axis={orient:'x',start:x,end:x+w,cross:py};
+  categorySet(v).forEach(cat=>{if(Number.isInteger(cat)&&cat>=0&&cat<num)body+=`<g data-mark="1"><title>${esc(p.name+': '+d.anchors[cat])}</title>${circ(xx(cat),py,6,p.color,'white',1.4,interactive?dragAttrs(d.type==='multi'?'multi':'point',d,p,axis,d.type==='multi'?cat:null):'')}</g>`})
+ });
+ return body
+}
+function frameworkPurpose(d,x,y,w,h,interactive){
+ if(d.type==='multi'||d.type==='category')return frameworkPurposeCategories(d,x,y,w,h,interactive);
+ const n=state.paradigms.length,cy=y+h/2,s=x+w*.30,e=x+w*.70,spacing=13;
+ const axisFor=i=>({orient:'x',start:s,end:e,cross:cy+(i-(n-1)/2)*spacing});
+ const xx=v=>s+frac(d,v)*(e-s);
+ let body='',ap=activeP();
+ if(interactive&&placementMode!=='remove'&&ap&&!has(val(ap.id,d.id))){
+  const axis=axisFor(state.paradigms.findIndex(p=>p.id===ap.id));
+  body+=`<g data-place="1" data-d="${d.id}" data-p="${ap.id}" ${axisAttrs(axis)}><title>Click or drag to place ${esc(ap.name)}</title><rect class="placehit" x="${x+3}" y="${y+3}" width="${w-6}" height="${h-6}" rx="3" fill="transparent"/></g>`
+ }
+ body+='<g pointer-events="none">'+line(s,cy,e,cy,COLORS.strong,1.3);
+ for(let i=1;i<=7;i++){const at=xx(i);body+=line(at,cy-4,at,cy+4,COLORS.strong,.8)}
+ body+=tx(x+w*.14,cy,d.anchors[0],'label','middle',22,18)+tx(x+w*.86,cy,d.anchors[1],'label','middle',22,18)+'</g>';
+ state.paradigms.forEach((p,i)=>{
+  const v=val(p.id,d.id);if(!has(v))return;
+  const axis=axisFor(i),py=axis.cross;
+  if(isRange(v)){const r=normRange(v);body+=rangeMarkup(xx(r.min),xx(r.max),py,p.color,d.id,p.id,interactive,axis)}
+  else if(Number.isInteger(v))body+=`<g data-mark="1"><title>${esc(p.name+': '+valueText(d,v))}</title>${circ(xx(v),py,6,p.color,'white',1.5,interactive?dragAttrs('point',d,p,axis):'')}</g>`
+ });
+ return body;
+}
+function buildFrameworkComparison(interactive=true){
+ const W=1440,M=24,RW=W-2*M,LW=330,CW=RW-LW;let y=70;
+ const titleLines=wrapText(state.comparisonTitle,84).length;
+ let body=tx(W/2,33+(titleLines-1)*16,state.comparisonTitle,'title','middle',84,32);y+=(titleLines-1)*32;
+ // Short metadata and legend use the same paradigm colors as the detailed view.
+ for(const s of [state.subtitle,state.note,'Connected tracks denote continua; separate cells indicate discrete levels or categories. Multiple categorical dots indicate multiple selections.'].filter(Boolean)){
+  const lines=wrapText(s,165);body+=tx(M,y+(lines.length-1)*8,s,'small-svg','start',165,17);y+=lines.length*17+6
+ }
+ let lx=M,ly=y+13;
+ for(const p of state.paradigms){
+  const w=Math.max(115,p.name.length*8+45);if(lx+w>W-M&&lx>M){lx=M;ly+=25}
+  body+=circ(lx+7,ly,6,p.color,'white',1)+tx(lx+19,ly,p.name,'legend','start');lx+=w
+ }
+ y=ly+32;
+ for(const section of ['purpose','core','secondary']){
+  const gs=sectionGroups(section).filter(g=>dimsFor(g).length);
+  if(!gs.length)continue;
+  if(section!=='purpose'){body+=tx(M,y+9,sections[section],'section','start');y+=29}
+  if(section==='secondary'){
+   const ds=gs.flatMap(dimsFor),cw=(RW-(ds.length-1)*12)/Math.max(1,ds.length),h=70;
+   ds.forEach((d,i)=>{const x=M+i*(cw+12);body+=defGroup(d,rect(x,y,cw,h,COLORS.band,COLORS.rule,6,'cellbg')+tx(x+cw/2,y+h/2,d.label,'group','middle',Math.max(10,Math.floor(cw/10)),21),interactive)});
+   y+=h+12;continue
+  }
+  for(const g of gs){
+   const ds=dimsFor(g).filter(d=>d.type!=='evidence');if(!ds.length)continue;
+   const special=section==='purpose'&&ds.length===1&&['continuum','multi','category'].includes(ds[0].type);
+   const cw=CW/ds.length,maxLevels=Math.max(5,...ds.map(d=>d.type==='continuum'?7:d.anchors.length));
+   const h=special?Math.max(98,state.paradigms.length*13+56):Math.max(232,64+maxLevels*32+18);
+   body+=rect(M,y,RW,h,COLORS.card,COLORS.rule,6);
+   body+=rect(M,y,LW,h,section==='purpose'?COLORS.soft:COLORS.band,'none',6);
+   body+=`<rect x="${M+LW-7}" y="${y}" width="7" height="${h}" fill="${section==='purpose'?COLORS.soft:COLORS.band}"/>`;
+   body+=line(M+LW,y,M+LW,y+h,COLORS.strong,1.15);
+   const groupLabel=tx(M+18,y+h/2,g.name,'group','start',29,21);
+   body+=special?defGroup(ds[0],groupLabel,interactive):groupLabel;
+   ds.forEach((d,i)=>{
+    const x=M+LW+cw*i;
+    body+=special?frameworkPurpose(d,x,y,cw,h,interactive):frameworkPlot(d,x,y,cw,h,interactive);
+    if(i>0)body+=line(x,y+10,x,y+h-10,COLORS.rule,1)
+   });
+   y+=h+10;
+  }
+  y+=8
+ }
+ return svgWrap(body,W,y+4,'Framework-aligned comparison of VEP properties').replace('<svg id="graphic"',interactive&&placementMode==='remove'?'<svg class="remove-mode" id="graphic"':'<svg id="graphic"')
+}
+function buildChartComparison(interactive=true){return comparisonLayout==='framework'?buildFrameworkComparison(interactive):buildComparison(interactive)}
+
+function viewHead(title,desc='',actions=''){
+ return `<div class="viewhead"><div><h2>${esc(title)}</h2>${desc?`<p class="muted">${esc(desc)}</p>`:''}</div><div class="actions">${actions}</div></div>`;
+}
+const exportActions=()=>'<button class="btn" data-action="export-svg">Download SVG</button><button class="btn" data-action="export-png">Download PNG</button>';
+function definitionHtml(){
+ const d=findD(selectedDim);if(!d)return '<h3>Dimension definitions</h3><p class="muted" style="margin:0">Select a dimension in the diagram to see its definition and classification criteria.</p>';
+ const group=findG(d.groupId);
+ return `<div class="def-top"><div><p class="muted" style="margin:0 0 4px">${esc(group?.name||'')}</p><h3 style="font-size:17px;display:inline-block;margin-right:7px">${esc(d.label)}</h3><span class="tag">${esc(TYPE_NAMES[d.type])}</span></div><button class="btn small" data-action="edit-selected" data-id="${d.id}">Edit definition</button></div>
+ <p style="margin:7px 0 0">${esc(d.definition||'No definition recorded.')}</p>
+ ${d.type==='evidence'?'<p class="muted" style="margin:7px 0 0">Record evidence for each paradigm in the secondary properties panels, rather than assigning it a score.</p>':`<div class="anchor-grid">${d.anchors.map((a,i)=>`<div class="anchor-card"><strong>${d.type==='ordinal'?(i+1)+'. ':''}${esc(a)}</strong>${d.anchorNotes[i]?`<p>${esc(d.anchorNotes[i])}</p>`:' '}</div>`).join('')}</div>`}
+ ${d.type==='continuum'?'<p class="muted small" style="margin:9px 0 0">Seven schematic positions between the two anchors; ranges indicate variation across implementations.</p>':d.type==='multi'?'<p class="muted small" style="margin:9px 0 0">Choose all applicable categories. Category positions are not quantitative.</p>':''}`;
+}
+function renderOverview(){
+ return viewHead('Framework overview','Select a property for its definition and classification criteria.',exportActions())+
+ `<div class="chart-shell" id="graphic-shell">${buildOverview()}</div><section class="panel definition" id="definition-panel" aria-live="polite">${definitionHtml()}</section>`;
+}
+function toolHelp(){
+ return placementMode==='remove'?'Click any dot, category marker, or range to remove it. Switch tools to resume placing markers.':
+ placementMode==='range'?'Drag from an empty continuum or from an existing dot to create a range. Drag endpoints to resize; drag the middle to move.':
+ 'Click or drag an empty row to add a dot. Click categories to toggle. Drag existing dots and ranges to move or resize them.';
+}
+function renderCompare(){
+ const notice=state.migrationNote?`<div class="note">${esc(state.migrationNote)}</div>`:'';
+ const active=activeP();
+ const placement=`<div class="placementbar"><label>Layout <select data-set="comparison-layout" aria-label="Comparison layout">${opts([['framework','Framework-aligned'],['detailed','Detailed dot strips']],comparisonLayout)}</select></label><label><span>Active paradigm</span><select id="active-paradigm" data-set="active-paradigm" aria-label="Active paradigm">${state.paradigms.length?opts(state.paradigms.map(p=>[p.id,p.name]),active?.id):'<option value="">No paradigms</option>'}</select></label><label>Chart tool <select data-set="placement-mode" aria-label="Chart tool">${opts([['dot','Dot / move'],['range','Range'],['remove','Remove']],placementMode)}</select></label><span id="tool-help" class="muted small">${esc(toolHelp())}</span></div>`;
+ return viewHead('Compare paradigms','Drag existing dots, category markers and ranges directly on the chart.',exportActions()+'<button class="btn primary" data-view="data">Edit data</button>')+
+ placement+notice+`<div class="chart-shell" id="graphic-shell">${buildChartComparison()}</div><section class="panel definition" id="definition-panel" aria-live="polite">${definitionHtml()}</section>`+evidenceHtml();
+}
+function evidenceHtml(){
+ const ds=sectionGroups('secondary').flatMap(dimsFor);
+ if(!ds.length)return '';
+ return `<section><h2>Secondary properties</h2><p class="muted">Document evidence and practical considerations for each paradigm. These are not plotted as position scores.</p>${ds.map(d=>{
+  const count=state.paradigms.reduce((n,p)=>n+evRecords(p.id,d.id).length,0);
+  return `<details class="evidence" data-evidence-id="${d.id}" ${expanded.has(d.id)?'open':''}><summary>${esc(d.label)} <span class="muted">· ${count} record${count===1?'':'s'}</span></summary><div class="evidence-inner"><p class="muted">${esc(d.definition)}</p>${state.paradigms.map(p=>{
+   const rs=evRecords(p.id,d.id);
+   return `<div class="evidence-paradigm"><div class="evidence-title"><strong><span class="swatch" style="background:${p.color}"></span>${esc(p.name)}</strong><button class="btn small" data-action="add-record" data-pid="${p.id}" data-did="${d.id}">+ Add record</button></div>
+    ${rs.length?rs.map((rec,i)=>`<div class="record"><div class="record-title"><span class="muted">${d.id==='d_psych'?'Outcome / evidence':'Deployment'} record ${i+1}</span><button class="btn small danger" data-action="delete-record" data-pid="${p.id}" data-did="${d.id}" data-index="${i}">Remove</button></div><div class="record-fields">${d.fields.map(f=>`<label class="field">${esc(f.label)}<textarea data-set="evidence" data-pid="${p.id}" data-did="${d.id}" data-index="${i}" data-field="${f.id}" placeholder="Not recorded">${esc(rec[f.id]||'')}</textarea></label>`).join('')}</div></div>`).join(''):'<p class="muted small" style="margin:9px 0 0">No evidence recorded.</p>'}</div>`;
+  }).join('')}</div></details>`;
+ }).join('')}</section>`;
+}
+function field(label,inner){return `<label class="field">${esc(label)}${inner}</label>`}
+function opts(items,current){return items.map(([value,label])=>`<option value="${esc(value)}" ${String(current)===String(value)?'selected':''}>${esc(label)}</option>`).join('')}
+function rangeStr(v){return isRange(v)?v.min===v.max?String(v.min):v.min+'-'+v.max:has(v)?String(v):''}
+function dataCell(p,d){
+ const v=val(p.id,d.id),attrs=`data-pid="${p.id}" data-did="${d.id}"`;
+ if(d.type==='continuum')return `<input type="text" aria-label="${esc(p.name+' '+d.label)}" data-set="scale-cell" ${attrs} value="${esc(rangeStr(v))}" placeholder="1–7 or 2–6">`;
+ if(d.type==='multi')return `<div class="multi">${d.anchors.map((a,i)=>`<label><input type="checkbox" data-set="multi-cell" ${attrs} value="${i}" ${categorySet(v).includes(i)?'checked':''}> ${esc(a)}</label>`).join('')}</div>`;
+ return `<select data-set="category-cell" aria-label="${esc(p.name+' '+d.label)}" ${attrs}><option value="">Not classified</option>${opts(d.anchors.map((a,i)=>[i,(d.type==='ordinal'?(i+1)+'. ':'')+a]),has(v)?v:'')}</select>`;
+}
+function renderData(){
+ let html=viewHead('Data table','Leave a field empty when the classification is not established or not applicable. Continuum ranges use a format such as 2-6.','<button class="btn" data-view="compare">View comparison</button>');
+ html+=`<div class="panel"><div class="table-scroll"><table class="data-table"><thead><tr><th>Dimension</th>${state.paradigms.map(p=>`<th><span class="swatch" style="background:${p.color}"></span>${esc(p.name)}</th>`).join('')}</tr></thead><tbody>`;
+ for(const g of [...sectionGroups('purpose'),...sectionGroups('core')]){
+  const ds=dimsFor(g).filter(d=>d.type!=='evidence');if(!ds.length)continue;
+  html+=`<tr class="grouprow"><td colspan="${state.paradigms.length+1}">${esc(g.name)}</td></tr>`;
+  for(const d of ds)html+=`<tr><td><strong>${esc(d.label)}</strong><br><span class="muted small">${esc(TYPE_NAMES[d.type])}</span><br><span class="muted small">${esc(d.anchors.join(' · '))}</span></td>${state.paradigms.map(p=>`<td>${dataCell(p,d)}</td>`).join('')}</tr>`;
+ }
+ return html+'</tbody></table></div></div>'+evidenceHtml();
+}
+function renderDimensions(){
+ let html=viewHead('Edit dimensions','The overview and comparison share the same definitions, groups and classification types.','<button class="btn primary" data-action="add-group">+ Add group</button>');
+ html+=`<section class="panel"><div class="row">${field('Framework title',`<input type="text" class="grow" data-set="title" value="${esc(state.title)}">`)}${field('Comparison title',`<input type="text" class="grow" data-set="comparisonTitle" value="${esc(state.comparisonTitle)}">`)}</div>
+ <div class="row"><label class="field grow">Comparison subtitle<textarea data-set="subtitle">${esc(state.subtitle)}</textarea></label><label class="field grow">Optional note<textarea data-set="note">${esc(state.note)}</textarea></label></div></section>`;
+ for(const g of state.groups){
+  const ds=dimsFor(g),types=g.section==='secondary'?['evidence']:['continuum','ordinal','category','multi'];
+  html+=`<section class="group-editor"><div class="group-bar"><input type="text" aria-label="Group name" data-set="gname" data-gid="${g.id}" value="${esc(g.name)}"><select data-set="gsection" data-gid="${g.id}" aria-label="Section">${opts(Object.entries(sections),g.section)}</select>
+ <button class="btn small" data-action="add-dim" data-gid="${g.id}">+ Dimension</button><button class="btn small danger" data-action="delete-group" data-gid="${g.id}">Delete group</button></div>`;
+  for(const d of ds){
+   html+=`<div class="dimension-editor" id="edit-${d.id}"><div class="fields">${field('Dimension name',`<input data-set="dlabel" data-did="${d.id}" value="${esc(d.label)}">`)}
+   ${field('Classification type',`<select data-set="dtype" data-did="${d.id}">${opts(types.map(t=>[t,TYPE_NAMES[t]]),d.type)}</select>`)}
+   ${d.type==='evidence'?field('Evidence fields (one per line)',`<textarea data-set="dfields" data-did="${d.id}">${esc(d.fields.map(f=>f.label).join('\n'))}</textarea>`):field('Anchors / categories (one per line)',`<textarea data-set="danchors" data-did="${d.id}">${esc(d.anchors.join('\n'))}</textarea>`)}</div>
+   <div class="desc-fields">${field('Definition',`<textarea data-set="ddefinition" data-did="${d.id}">${esc(d.definition)}</textarea>`)}${d.type==='evidence'?'':field('Anchor descriptions (same order; one per line)',`<textarea data-set="dnotes" data-did="${d.id}">${esc(d.anchors.map((_,i)=>d.anchorNotes[i]||'').join('\n'))}</textarea>`)}</div>
+   <div class="actions" style="margin-top:9px"><button class="btn small danger" data-action="delete-dim" data-did="${d.id}">Remove dimension</button></div></div>`;
+  }
+  html+='</section>';
+ }
+ return html;
+}
+function renderParadigms(){
+ return viewHead('Edit paradigms','Each paradigm is one colored series. Add as many as needed for the comparison.','<button class="btn primary" data-action="add-paradigm">+ Add paradigm</button>')+
+ `<section class="panel">${state.paradigms.length?state.paradigms.map(p=>`<div class="row"><input type="color" aria-label="${esc(p.name+' color')}" data-set="pcolor" data-pid="${p.id}" value="${p.color}"><input type="text" class="grow" aria-label="Paradigm name" data-set="pname" data-pid="${p.id}" value="${esc(p.name)}"><button class="btn small danger" data-action="delete-paradigm" data-pid="${p.id}">Remove</button></div>`).join(''):'<div class="empty">No paradigms added.</div>'}</section>`;
+}
+function renderJson(){
+ return viewHead('Import / export','Save or share a portable configuration containing definitions, placements and secondary evidence.')+
+ `<section class="panel"><div class="actions"><button class="btn primary" data-action="export-json">Download JSON</button><label class="btn" for="load-json">Import JSON</label><input type="file" id="load-json" accept=".json,application/json" hidden><button class="btn danger" data-action="reset">Reset to example</button></div>
+ <div class="note">A v3 configuration can be imported. Compatible placements are transferred; revised or split dimensions are left blank, with the original configuration retained in the exported JSON. A v4 import restores its full schema and evidence.</div>
+ <label class="field">Current configuration<textarea class="jsonbox" readonly>${esc(JSON.stringify(state,null,2))}</textarea></label></section>`;
+}
+function rememberExpanded(){document.querySelectorAll('details[data-evidence-id]').forEach(el=>{if(el.open)expanded.add(el.dataset.evidenceId);else expanded.delete(el.dataset.evidenceId)})}
+function render(keepScroll=true){
+ const y=window.scrollY;rememberExpanded();
+ document.querySelectorAll('.nav button[data-view]').forEach(b=>{const a=b.dataset.view===activeView;b.classList.toggle('active',a);b.setAttribute('aria-current',a?'page':'false')});
+ if(activeView==='overview'||activeView==='compare')lastGraphic=activeView;
+ $('#view').innerHTML=({overview:renderOverview,compare:renderCompare,data:renderData,dimensions:renderDimensions,paradigms:renderParadigms,json:renderJson}[activeView])();
+ if(keepScroll)window.scrollTo(0,y);else window.scrollTo(0,0);
+ if(activeView==='json')$('#load-json').addEventListener('change',loadJson);
+}
+function go(view){if(!['overview','compare','data','dimensions','paradigms','json'].includes(view))return;activeView=view;render(false)}
+function showDef(id){
+ if(!findD(id))return;selectedDim=id;const el=$('#definition-panel');if(el){el.innerHTML=definitionHtml();el.scrollIntoView({behavior:'smooth',block:'nearest'})}
+}
+function clearDim(id){for(const p of state.paradigms){delete state.values[p.id]?.[id];delete state.evidence[p.id]?.[id]}}
+function removeDim(id){clearDim(id);state.dimensions=state.dimensions.filter(d=>d.id!==id);if(selectedDim===id)selectedDim=null}
+function confirmClear(msg){return confirm(msg+' Existing classifications or evidence for the affected dimension(s) will be cleared.')}
+function parseRange(s){s=s.trim();if(!s)return null;const m=s.match(/^([1-7])\s*(?:[-–—:]\s*([1-7]))?$/);if(!m)return undefined;const a=+m[1];return m[2]?normRange({min:a,max:+m[2]}):a}
+function dl(name,blob){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000)}
+function exportedMarkup(){return lastGraphic==='overview'?buildOverview(false):buildChartComparison(false)}
+function exportGraphic(type){
+ const markup=exportedMarkup(),name=lastGraphic==='overview'?'vepf-framework-overview':'vepf-comparison';
+ if(type==='svg'){dl(name+'.svg',new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n',markup],{type:'image/svg+xml;charset=utf-8'}));return}
+ const url=URL.createObjectURL(new Blob([markup],{type:'image/svg+xml;charset=utf-8'})),im=new Image();
+ im.onload=()=>{const c=document.createElement('canvas'),sc=3;c.width=im.width*sc;c.height=im.height*sc;const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(im,0,0,c.width,c.height);c.toBlob(b=>{if(b)dl(name+'.png',b);else alert('PNG export failed; use SVG instead.');URL.revokeObjectURL(url)},'image/png')};
+ im.onerror=()=>{URL.revokeObjectURL(url);alert('PNG export failed; use SVG instead.')};im.src=url;
+}
+document.addEventListener('click',e=>{
+ const nav=e.target.closest('[data-view]');if(nav){go(nav.dataset.view);return}
+ const def=e.target.closest('[data-def]');if(def){showDef(def.dataset.def);return}
+ const b=e.target.closest('button[data-action]');if(!b)return;
+ const a=b.dataset.action,{gid,did,pid,index,id}=b.dataset;
+ if(a==='export-svg'||a==='export-png'){exportGraphic(a.slice(7));return}
+ if(a==='export-json'){dl('vepf-configuration-v4.json',new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));return}
+ if(a==='edit-selected'){go('dimensions');document.getElementById('edit-'+id)?.scrollIntoView({behavior:'smooth',block:'center'});return}
+ if(a==='reset'){if(!confirm('Reset to the starting examples? This will discard current edits.'))return;state=defaultState();selectedDim=null;expanded.clear();activeView='overview'}
+ else if(a==='add-group')state.groups.push({id:uid('g'),name:'New group',section:'core'})
+ else if(a==='delete-group'){if(!confirmClear('Delete this group?'))return;state.dimensions.filter(d=>d.groupId===gid).forEach(d=>removeDim(d.id));state.groups=state.groups.filter(g=>g.id!==gid)}
+ else if(a==='add-dim'){const g=findG(gid);if(!g)return;state.dimensions.push(g.section==='secondary'?dim(uid('d'),gid,'New property','evidence',[],'',[],[fld('notes','Notes / evidence')]):dim(uid('d'),gid,'New dimension','continuum',['Low','High'],''))
+ }else if(a==='delete-dim'){if(!confirmClear('Remove this dimension?'))return;removeDim(did)}
+ else if(a==='add-paradigm'){const p={id:uid('p'),name:'New paradigm',color:PALETTE[state.paradigms.length%PALETTE.length]};state.paradigms.push(p);state.values[p.id]={}}
+ else if(a==='delete-paradigm'){if(!confirm('Remove this paradigm and its classifications and evidence?'))return;state.paradigms=state.paradigms.filter(p=>p.id!==pid);delete state.values[pid];delete state.evidence[pid]}
+ else if(a==='add-record'){const d=findD(did);if(!d)return;expanded.add(did);setRecords(pid,did,[...evRecords(pid,did),Object.fromEntries(d.fields.map(f=>[f.id,'']))])}
+ else if(a==='delete-record'){if(!confirm('Remove this evidence record?'))return;setRecords(pid,did,evRecords(pid,did).filter((_,i)=>i!==+index))}
+ else return;
+ persist();render();
+});
+document.addEventListener('keydown',e=>{const d=e.target.closest?.('[data-def]');if(d&&(e.key==='Enter'||e.key===' ')){e.preventDefault();showDef(d.dataset.def)}});
+document.addEventListener('change',e=>{
+ const el=e.target,a=el.dataset.set;if(!a)return;
+ if(a==='comparison-layout'){comparisonLayout=el.value;refreshGraphic();return}
+ if(a==='active-paradigm'){activeParadigm=el.value;refreshGraphic();return}
+ if(a==='placement-mode'){placementMode=el.value;const help=$('#tool-help');if(help)help.textContent=toolHelp();refreshGraphic();return}
+ const {gid,did,pid,index,field}=el.dataset,d=findD(did),g=findG(gid),p=findP(pid);let refresh=false;
+ if(['title','comparisonTitle','subtitle','note'].includes(a)){state[a]=el.value}
+ else if(a==='gname'&&g){g.name=el.value.trim()||'Unnamed group'}
+ else if(a==='gsection'&&g){
+  const target=el.value,triggers=g.section==='secondary'||target==='secondary';
+  if(triggers&&dimsFor(g).length&&!confirmClear('Moving between core and secondary properties changes the data representation.')){el.value=g.section;return}
+  g.section=target;
+  if(triggers)for(const x of dimsFor(g)){clearDim(x.id);if(target==='secondary'){x.type='evidence';x.anchors=[];x.anchorNotes=[];x.fields=[fld('notes','Notes / evidence')]}else{x.type='continuum';x.anchors=['Low','High'];x.anchorNotes=[];x.fields=[]}}
+  refresh=true;
+ }
+ else if(a==='dlabel'&&d)d.label=el.value.trim()||'Unnamed dimension'
+ else if(a==='ddefinition'&&d)d.definition=el.value
+ else if(a==='dnotes'&&d)d.anchorNotes=el.value.split('\n').slice(0,d.anchors.length)
+ else if(a==='dtype'&&d){
+  if(!confirmClear('Change the classification type?')){el.value=d.type;return}
+  clearDim(d.id);d.type=el.value;if(d.type==='continuum'){d.anchors=[d.anchors[0]||'Low',d.anchors[d.anchors.length-1]||'High']}
+  else if(d.anchors.length<2)d.anchors=['Category 1','Category 2'];d.anchorNotes=[];refresh=true;
+ }
+ else if(a==='danchors'&&d){
+  const anchors=el.value.split('\n').map(s=>s.trim()).filter(Boolean);
+  if((d.type==='continuum'&&anchors.length!==2)||(d.type!=='continuum'&&anchors.length<2)){alert(d.type==='continuum'?'A continuum needs exactly two anchors.':'Enter at least two categories.');el.value=d.anchors.join('\n');return}
+  if(JSON.stringify(anchors)!==JSON.stringify(d.anchors)){
+   if(!confirmClear('Change the anchors or categories?')){el.value=d.anchors.join('\n');return}
+   clearDim(d.id);d.anchors=anchors;d.anchorNotes=[];refresh=true;
+  }
+ }
+ else if(a==='dfields'&&d){
+  const labels=el.value.split('\n').map(s=>s.trim()).filter(Boolean);if(!labels.length){alert('Enter at least one evidence field.');el.value=d.fields.map(f=>f.label).join('\n');return}
+  // Exact field labels retain original IDs/data; removed fields remain in existing records for export.
+  d.fields=labels.map(l=>d.fields.find(f=>f.label===l)||fld(uid('field'),l));refresh=true;
+ }
+ else if(a==='pname'&&p)p.name=el.value.trim()||'Unnamed paradigm'
+ else if(a==='pcolor'&&p&&isHex(el.value))p.color=el.value
+ else if(a==='scale-cell'&&d){const v=parseRange(el.value);if(v===undefined){alert('Use one integer from 1–7, or a range such as 2-6.');el.value=rangeStr(val(pid,did));return}setVal(pid,did,v);el.value=rangeStr(v)}
+ else if(a==='category-cell'&&d)setVal(pid,did,el.value===''?null:+el.value)
+ else if(a==='multi-cell'&&d){const arr=categorySet(val(pid,did));setVal(pid,did,el.checked?[...new Set([...arr,+el.value])].sort((a,b)=>a-b):arr.filter(n=>n!==+el.value))}
+ else if(a==='evidence'&&d){const rs=evRecords(pid,did);if(rs[+index])rs[+index][field]=el.value}
+ else return;
+ persist();if(refresh)render();
+});
+document.addEventListener('toggle',e=>{if(e.target.matches?.('details[data-evidence-id]')){if(e.target.open)expanded.add(e.target.dataset.evidenceId);else expanded.delete(e.target.dataset.evidenceId)}},true);
+function refreshGraphic(){
+ const shell=$('#graphic-shell');if(activeView==='compare'&&shell){
+  const x=shell.scrollLeft;shell.innerHTML=buildChartComparison();shell.scrollLeft=x;
+ }
+}
+function axisFromHit(hit){return {orient:hit.dataset.axis||'x',start:hit.dataset.start===undefined?260:+hit.dataset.start,end:hit.dataset.end===undefined?1160:+hit.dataset.end,cross:hit.dataset.cross===undefined?+hit.dataset.py:+hit.dataset.cross}}
+function pointerValue(svg,d,e,axis){const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(svg.getScreenCTM().inverse());return nearest(d,clamp(((axis.orient==='y'?q.y:q.x)-axis.start)/(axis.end-axis.start),0,1))}
+function computeDragValue(mode,initial,start,now){
+ if(mode==='new-range')return normRange({min:start,max:now});
+ if(mode==='min')return {min:Math.min(now,initial.max),max:initial.max};
+ if(mode==='max')return {min:initial.min,max:Math.max(now,initial.min)};
+ if(mode==='move'){
+  const delta=clamp(now-start,1-initial.min,7-initial.max);
+  return {min:initial.min+delta,max:initial.max+delta};
+ }
+ return now;
+}
+function removeMarker(pid,did,category){
+ const d=findD(did),p=findP(pid);if(!d||!p)return;
+ const initial=val(pid,did);if(!has(initial))return;
+ if(d.type==='multi'&&Number.isInteger(category))setVal(pid,did,categorySet(initial).filter(i=>i!==category));
+ else setVal(pid,did,null);
+ persist();refreshGraphic();setStatus('Removed '+d.label+' · '+p.name);
+}
+function drawDragPreview(){
+ const {d,pid,axis,preview,mode,v}=drag,color=findP(pid)?.color||COLORS.accent;
+ const pos=i=>axis.start+frac(d,i)*(axis.end-axis.start);
+ if(axis.orient==='y')preview.innerHTML=isRange(v)?vRangeMarkup(pos(v.min),pos(v.max),axis.cross,color):circ(axis.cross,pos(v),6.5,color,'white',1.8);
+ else preview.innerHTML=isRange(v)?rangeMarkup(pos(v.min),pos(v.max),axis.cross,color):circ(pos(v),axis.cross,6.5,color,'white',1.8);
+ setStatus(mode==='multi'?d.anchors[v]:valueText(d,v));
+}
+document.addEventListener('pointerdown',e=>{
+ if(activeView!=='compare'||drag||e.button!==0)return;
+ const hit=e.target.closest?.('[data-drag], [data-place]');if(!hit)return;
+ const {d:did,p:pid,py}=hit.dataset,d=findD(did),svg=hit.closest('svg');if(!d||!svg||!findP(pid))return;
+ const isNew=hit.hasAttribute('data-place');
+ if(placementMode==='remove'){
+  if(!isNew){e.preventDefault();removeMarker(pid,did,hit.dataset.category===undefined?null:+hit.dataset.category)}
+  return
+ }
+ const axis=axisFromHit(hit),start=pointerValue(svg,d,e,axis),initial=val(pid,did);
+ let mode=hit.dataset.drag||'point';
+ if(isNew&&d.type==='multi'){
+  const arr=categorySet(initial);setVal(pid,did,arr.includes(start)?arr.filter(i=>i!==start):[...arr,start].sort((a,b)=>a-b));e.preventDefault();persist();refreshGraphic();return
+ }
+ if(isNew&&has(initial))return;
+ if(isNew&&d.type==='continuum'&&(placementMode==='range'||e.shiftKey))mode='new-range';
+ else if(!isNew&&d.type==='continuum'&&mode==='point'&&(placementMode==='range'||e.shiftKey))mode='new-range';
+ const origin=mode==='new-range'&&!isNew?initial:start;
+ const v=computeDragValue(mode,initial,origin,start);
+ const preview=document.createElementNS('http://www.w3.org/2000/svg','g');preview.setAttribute('pointer-events','none');svg.appendChild(preview);
+ const mark=hit.closest('[data-mark]');if(mark)mark.setAttribute('opacity','.22');
+ e.preventDefault();try{svg.setPointerCapture(e.pointerId)}catch(_){}
+ drag={svg,d,pid,axis,initial,start:origin,v,mode,preview,mark,pointer:e.pointerId,category:hit.dataset.category===undefined?null:+hit.dataset.category,moved:false};
+ drawDragPreview();
+});
+document.addEventListener('pointermove',e=>{
+ if(!drag||e.pointerId!==drag.pointer)return;
+ const now=pointerValue(drag.svg,drag.d,e,drag.axis);if(now!==drag.start)drag.moved=true;
+ drag.v=computeDragValue(drag.mode,drag.initial,drag.start,now);drawDragPreview();
+});
+document.addEventListener('pointerup',e=>{
+ if(!drag||e.pointerId!==drag.pointer)return;
+ const {d,pid,initial,mode,start,category,moved}=drag,now=pointerValue(drag.svg,d,e,drag.axis);
+ let v=computeDragValue(mode,initial,start,now);
+ if(mode==='multi'){
+  const arr=categorySet(initial);
+  // Drag a category marker to move it; a deliberate click removes that marker.
+  v=arr.filter(i=>i!==category);if(moved||now!==start)v=[...new Set([...v,now])].sort((a,b)=>a-b);
+ }
+ if(isRange(v)&&v.min===v.max)v=v.min;
+ drag=null;setVal(pid,d.id,v);persist();refreshGraphic();
+});
+document.addEventListener('pointercancel',e=>{if(drag&&drag.pointer===e.pointerId){drag=null;refreshGraphic()}});
+function validIds(arr,label){const ids=new Set();for(const x of arr){if(!x||!safeId(x.id)||['__proto__','constructor','prototype'].includes(x.id)||ids.has(x.id))throw Error('Invalid or duplicate '+label+' ID.');ids.add(x.id)}return ids}
+function normalizeValue(d,v){
+ if(!has(v))return null;
+ if(d.type==='continuum'){
+  if(isRange(v)&&v.min>=1&&v.min<=7&&v.max>=1&&v.max<=7)return normRange(v);
+  return Number.isInteger(v)&&v>=1&&v<=7?v:null
+ }
+ if(d.type==='multi'){return categorySet(v).filter(i=>Number.isInteger(i)&&i>=0&&i<d.anchors.length).filter((i,j,a)=>a.indexOf(i)===j).sort((a,b)=>a-b)}
+ if(d.type==='ordinal'||d.type==='category')return Number.isInteger(v)&&v>=0&&v<d.anchors.length?v:null;
+ return null
+}
+function string(v,defaultVal=''){return typeof v==='string'?v:defaultVal}
+const RECLASSIFIED_IDS=new Set(['d_purpose','d_perspective','d_refframe']);
+function convertOldContinuum(v){
+ if(v===1)return [0];if(v===7)return [1];
+ if(isRange(v)){const r=normRange(v);if(r.min===1&&r.max===7)return [0,1];if(r.min===r.max&&r.min===1)return [0];if(r.min===r.max&&r.min===7)return [1]}
+ return null
+}
+function migrateDiscrete(raw){
+ if(!raw||raw.classificationRevision==='discrete-v1'||!Array.isArray(raw.dimensions))return raw;
+ const revised=raw.dimensions.filter(d=>RECLASSIFIED_IDS.has(d.id)&&d.type==='continuum'&&Array.isArray(d.anchors)&&d.anchors.length===2);
+ if(!revised.length)return {...raw,classificationRevision:'discrete-v1'};
+ const next=deep(raw);next.classificationRevision='discrete-v1';
+ next.priorContinuousPlacements??={};let changed=0,unclassified=0;
+ for(const d of next.dimensions.filter(d=>revised.some(r=>r.id===d.id))){
+  d.type='multi';if(d.id==='d_purpose')d.definition='Whether the paradigm isolates a specific process, strategy, or representation (procedural measurement), evaluates successful navigation regardless of the means used (functional measurement), or serves both purposes.';
+  for(const p of next.paradigms||[]){
+   const prior=next.values?.[p.id]?.[d.id];if(!has(prior))continue;
+   next.priorContinuousPlacements[p.id]??={};next.priorContinuousPlacements[p.id][d.id]=deep(prior);
+   const v=convertOldContinuum(prior);if(v){next.values[p.id][d.id]=v;changed++}else{delete next.values[p.id][d.id];unclassified++}
+  }
+ }
+ next.migrationNote=[string(next.migrationNote),'Categorical revision: '+changed+' prior endpoint/full-range placements mapped to categories; '+unclassified+' intermediate placements left blank for review. Original values are retained in priorContinuousPlacements in the JSON export.'].filter(Boolean).join(' ');
+ return next
+}
+function validateV4(raw){
+ raw=migrateDiscrete(raw);
+ if(!raw||raw.schemaVersion!==4||!Array.isArray(raw.groups)||!Array.isArray(raw.dimensions)||!Array.isArray(raw.paradigms))throw Error('A v4 configuration must include groups, dimensions, and paradigms.');
+ const gIds=validIds(raw.groups,'group'),dIds=validIds(raw.dimensions,'dimension');validIds(raw.paradigms,'paradigm');
+ const groups=raw.groups.map(g=>{if(!Object.hasOwn(sections,g.section))throw Error('Unknown group section.');return {id:g.id,name:string(g.name,'Unnamed group'),section:g.section}});
+ const dimensions=raw.dimensions.map(d=>{
+  if(!gIds.has(d.groupId)||!Object.hasOwn(TYPE_NAMES,d.type))throw Error('Unknown dimension group or classification type.');
+  const g=groups.find(g=>g.id===d.groupId),anchors=Array.isArray(d.anchors)?d.anchors.map(a=>string(a)):[],fields=Array.isArray(d.fields)?d.fields:[];
+  if((g.section==='secondary')!==(d.type==='evidence'))throw Error('Secondary properties must use the structured-evidence type.');
+  if(d.type==='continuum'&&anchors.length!==2||d.type!=='continuum'&&d.type!=='evidence'&&anchors.length<2)throw Error('Invalid anchors for '+d.label);
+  if(d.type==='evidence'){validIds(fields,'evidence field');if(!fields.length)throw Error('Evidence fields are required.')}
+  return {id:d.id,groupId:d.groupId,label:string(d.label,'Unnamed dimension'),type:d.type,anchors,definition:string(d.definition),anchorNotes:Array.isArray(d.anchorNotes)?d.anchorNotes.map(a=>string(a)):[],fields:fields.map(f=>({id:f.id,label:string(f.label,'Evidence')}))}
+ });
+ const paradigms=raw.paradigms.map((p,i)=>({id:p.id,name:string(p.name,'Unnamed paradigm'),color:isHex(p.color)?p.color:PALETTE[i%PALETTE.length]}));
+ const values={},evidence={};
+ for(const p of paradigms){
+  values[p.id]={};evidence[p.id]={};
+  for(const d of dimensions){
+   if(d.type==='evidence'){
+    const rs=raw.evidence?.[p.id]?.[d.id];
+    if(Array.isArray(rs))evidence[p.id][d.id]=rs.filter(r=>r&&typeof r==='object'&&!Array.isArray(r)).map(r=>Object.fromEntries(Object.entries(r).filter(([k,v])=>safeId(k)&&typeof v==='string')))
+   }else{
+    const v=normalizeValue(d,raw.values?.[p.id]?.[d.id]);if(has(v)&&(!Array.isArray(v)||v.length))values[p.id][d.id]=v
+   }
+  }
+ }
+ return {schemaVersion:4,classificationRevision:'discrete-v1',title:string(raw.title,'Virtual Environment Paradigm Framework (VEPF)'),comparisonTitle:string(raw.comparisonTitle,'Comparative VEP profiles'),subtitle:string(raw.subtitle),note:string(raw.note),groups,dimensions,paradigms,values,evidence,migrationNote:string(raw.migrationNote),...(raw.legacySnapshot?{legacySnapshot:raw.legacySnapshot}:{}),...(raw.priorContinuousPlacements?{priorContinuousPlacements:raw.priorContinuousPlacements}:{})}
+}
+function migrateV3(old){
+ if(!old||!Array.isArray(old.groups)||!Array.isArray(old.dimensions)||!Array.isArray(old.paradigms)||!old.values||typeof old.values!=='object')throw Error('Unrecognized configuration format.');
+ validIds(old.groups,'group');validIds(old.dimensions,'dimension');validIds(old.paradigms,'paradigm');
+ const s=defaultState();s.paradigms=old.paradigms.map((p,i)=>({id:p.id,name:string(p.name,'Unnamed paradigm'),color:isHex(p.color)?p.color:PALETTE[i%PALETTE.length]}));s.values={};s.evidence={};s.legacySnapshot=deep(old);
+ const legacyChanged=new Set(['d_scale','d_complex','d_cue','d_locomotion','d_deploy']);
+ const oldGroups=new Map(old.groups.map(g=>[g.id,g]));
+ const existingIds=new Set(s.dimensions.map(d=>d.id));
+ for(const d of old.dimensions){
+  if(legacyChanged.has(d.id))continue;
+  if(!existingIds.has(d.id)&&Array.isArray(d.anchors)&&d.anchors.length>=2){
+   let gid=d.groupId;if(gid==='g_secondary')gid='g_interaction';
+   if(!s.groups.some(g=>g.id===gid)){
+    if(!safeId(gid)||!oldGroups.has(gid))gid='g_interaction';else s.groups.push({id:gid,name:string(oldGroups.get(gid).name,'Imported group'),section:'core'})
+   }
+   s.dimensions.push(dim(d.id,gid,string(d.label,'Imported dimension'),d.anchors.length===2?'continuum':'multi',d.anchors.map(String),'Imported from v3; review the definition and classification.'))
+  }
+ }
+ for(const p of s.paradigms){
+  s.values[p.id]={};
+  for(const d of s.dimensions){
+   const prior=old.dimensions.find(x=>x.id===d.id);if(!prior||legacyChanged.has(d.id)||d.type==='evidence')continue;
+   const aa=Array.isArray(prior.anchors)?prior.anchors:[],oldType=aa.length===2?'continuum':'multi';
+   // Only migrate same type & same anchors (normalize punctuation in bird's-eye).
+   const same=JSON.stringify(aa.map(a=>String(a).replace(/’/g,"'")))===JSON.stringify(d.anchors.map(a=>String(a).replace(/’/g,"'")));
+   if(!same)continue;
+   if(RECLASSIFIED_IDS.has(d.id)&&oldType==='continuum'&&d.type==='multi'){const v=convertOldContinuum(old.values?.[p.id]?.[d.id]);if(v)s.values[p.id][d.id]=v;continue}
+   if(oldType!==d.type)continue;
+   const v=normalizeValue(d,old.values?.[p.id]?.[d.id]);if(has(v)&&(!Array.isArray(v)||v.length))s.values[p.id][d.id]=v;
+  }
+ }
+ s.note=string(old.note);s.migrationNote='Imported from v3. Compatible placements were carried over; revised dimensions and any conflicting anchors were left blank for review. The original imported configuration is retained as legacySnapshot in the JSON export.';
+ return validateV4(s)
+}
+async function loadJson(e){
+ const file=e.target.files?.[0];if(!file)return;
+ try{const raw=JSON.parse(await file.text());const next=raw.schemaVersion===4?validateV4(raw):migrateV3(raw);if(!confirm('Replace the current configuration with the imported file?'))return;state=next;selectedDim=null;expanded.clear();persist();go('overview')}
+ catch(err){alert('Could not load the configuration: '+err.message)}
+ finally{e.target.value=''}
+}
+restored();render(false);
+</script>
+</body>
+</html>
