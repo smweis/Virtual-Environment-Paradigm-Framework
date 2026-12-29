@@ -3,6 +3,8 @@
 #
 #   submissions.sh propose   Opens a pull request for the issue in $ISSUE and $SUBMISSION.
 #   submissions.sh refresh   Updates waiting pull requests after the library has changed.
+#   submissions.sh decline   Closes the issue behind the pull request in $PR_URL and $BRANCH, which
+#                            was closed without merging.
 set -euo pipefail
 
 work=$(mktemp -d)
@@ -49,6 +51,24 @@ propose() {
   gh issue comment "$ISSUE" --body "Thank you! This is waiting for review in $url"
 }
 
+# Tells the submitter why, on the issue they opened, and closes it. Does nothing if it is closed.
+close_issue() {
+  local state
+  state=$(gh issue view "$1" --json state --jq .state)
+  if [ "$state" = OPEN ]; then
+    gh issue close "$1" --reason "not planned" --comment "$2"
+  fi
+}
+
+decline() {
+  local issue="${BRANCH#submission/}"
+  if ! [[ "$issue" =~ ^[0-9]+$ ]]; then
+    echo "This pull request didn't come from a submission."
+    return
+  fi
+  close_issue "$issue" "Thank you for submitting this. It wasn't added to the library. If there is a reason, you'll find it here or in $PR_URL. Your link still works, and you're welcome to submit a new version."
+}
+
 refresh() {
   local number branch status merged
   git fetch --quiet origin
@@ -63,8 +83,10 @@ refresh() {
     prepare "$branch" "${branch#submission/}" || status=$?
     if [ "$status" = 2 ]; then
       gh pr close "$number" --comment "This exact paradigm is already in the library."
+      close_issue "${branch#submission/}" "This exact paradigm is already in the library."
     elif [ "$status" != 0 ]; then
       gh pr close "$number" --comment "$(cat "$BODY_FILE")"
+      close_issue "${branch#submission/}" "$(cat "$BODY_FILE")"
     else
       # Leave it alone if merging it as it is would give the same result.
       merged=$(git merge-tree --write-tree origin/main "origin/$branch" 2>/dev/null) || merged=

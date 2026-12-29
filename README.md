@@ -24,7 +24,7 @@ If the link is lost, the paradigm can't be recovered, unless it is also in the l
 
 1. Open the pull request and click **Open the paradigm** to see it on the site.
 2. To approve it, click **Merge pull request**. The site updates within a few minutes.
-3. To decline it, click **Close pull request**, then close the issue it came from.
+3. To decline it, click **Close pull request**. The issue it came from closes too, with a short note to the submitter. To give a reason, comment on the issue first.
 
 A submission with the same name as a paradigm in the library is a new version of it. The pull request says so and links to a comparison of the two. Merging it replaces the old version.
 

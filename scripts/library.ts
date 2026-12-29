@@ -89,7 +89,7 @@ async function main(): Promise<void> {
       `- Citation or link: ${content.source ? 'yes' : 'missing'}`,
       '',
       '**To approve it,** click **Merge pull request** below. The site updates within a few minutes.',
-      '**To decline it,** click **Close pull request**, then close the issue it came from.',
+      '**To decline it,** click **Close pull request**. The issue it came from closes too. To give a reason, comment on the issue first.',
     ].join('\n'),
   );
 }

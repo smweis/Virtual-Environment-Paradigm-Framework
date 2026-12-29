@@ -8,6 +8,8 @@ on:
   push:
     branches: [main]
     paths: [vepf-config.json]
+  pull_request:
+    types: [closed]
 
 permissions:
   contents: write
@@ -36,6 +38,22 @@ jobs:
           ISSUE: ${{ github.event.issue.number }}
           # Passed as data, never as part of a command, because anyone can write an issue.
           SUBMISSION: ${{ github.event.issue.body }}
+
+  # Declining a submission closes the issue it came from. Merging already does that.
+  decline:
+    if: >-
+      github.event_name == 'pull_request' && !github.event.pull_request.merged &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      startsWith(github.event.pull_request.head.ref, 'submission/')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - run: bash scripts/submissions.sh decline
+        env:
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
 
   # All submissions change the same file, so merging one can put the others out of date.
   refresh:
