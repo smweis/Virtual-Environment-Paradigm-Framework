@@ -1,6 +1,0 @@
-{
-  "name": "Virtual Environment Paradigm Framework",
-  "description": "Publication-grade comparative typology editor for virtual environment paradigms, with interactive SVG plates, structured evidence records, and GitHub Pages publishing.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}

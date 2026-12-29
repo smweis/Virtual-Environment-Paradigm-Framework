@@ -1,0 +1,478 @@
+{
+  "schemaVersion": 4,
+  "classificationRevision": "discrete-v1",
+  "title": "Virtual Environment Paradigm Framework",
+  "comparisonTitle": "Comparative paradigm profiles",
+  "subtitle": "Illustrative placements are schematic rather than quantitative. Empty tracks indicate dimensions not yet classified.",
+  "note": "",
+  "groups": [
+    {
+      "id": "g_purpose",
+      "name": "Purpose",
+      "section": "purpose"
+    },
+    {
+      "id": "g_env",
+      "name": "Properties of the Environment",
+      "section": "core"
+    },
+    {
+      "id": "g_learn",
+      "name": "Properties of the Learning Procedure",
+      "section": "core"
+    },
+    {
+      "id": "g_task",
+      "name": "Properties of the Task(s)",
+      "section": "core"
+    },
+    {
+      "id": "g_interaction",
+      "name": "Properties of the Interaction",
+      "section": "core"
+    },
+    {
+      "id": "g_secondary",
+      "name": "Secondary properties",
+      "section": "secondary"
+    }
+  ],
+  "dimensions": [
+    {
+      "id": "d_purpose",
+      "groupId": "g_purpose",
+      "label": "Purpose",
+      "type": "continuum",
+      "anchors": [
+        "Procedural measurement",
+        "Functional measurement"
+      ],
+      "definition": "The balance between isolating a specific process, strategy, or representation (procedural measurement) and evaluating successful navigation regardless of the means used (functional measurement). The intended scientific inference determines the appropriate configuration of other properties.",
+      "anchorNotes": [
+        "Strictly isolates a specific cognitive process, strategy, or spatial representation.",
+        "Evaluates overall navigational success regardless of the strategy or means used."
+      ],
+      "fields": []
+    },
+    {
+      "id": "d_scale",
+      "groupId": "g_env",
+      "label": "Scale",
+      "type": "ordinal",
+      "anchors": [
+        "Vista",
+        "Environmental",
+        "Geographical"
+      ],
+      "definition": "The navigationally relevant extent of the space, including whether knowledge of the space can be acquired from one viewpoint or requires moving between locations.",
+      "anchorNotes": [
+        "The space can be apprehended from a single viewpoint.",
+        "Learning the space requires moving between distinct locations.",
+        "The space exceeds what an individual can readily traverse through ordinary locomotion."
+      ],
+      "fields": []
+    },
+    {
+      "id": "d_complex",
+      "groupId": "g_env",
+      "label": "Environmental Complexity",
+      "type": "ordinal",
+      "anchors": [
+        "Very low",
+        "Low",
+        "Moderate",
+        "High",
+        "Very high"
+      ],
+      "definition": "The extent to which the spatial organization can be readily understood or mapped onto an existing schema, versus requiring experience to learn its structure. These qualitative anchors are provisional.",
+      "anchorNotes": [],
+      "fields": []
+    },
+    {
+      "id": "d_cue",
+      "groupId": "g_env",
+      "label": "Cue Richness",
+      "type": "ordinal",
+      "anchors": [
+        "Minimal",
+        "Low",
+        "Moderate",
+        "High",
+        "Very high"
+      ],
+      "definition": "The range of navigational strategies and spatial representations afforded by the available cues, rather than their abundance or diversity alone.",
+      "anchorNotes": [
+        "Few or no distinctive environmental cues provide reliable spatial information.",
+        "Cues provide limited spatial information and support a narrow range of navigational strategies or representations.",
+        "Multiple sources of spatial information enable alternative strategies or representations.",
+        "Complementary spatial information across locations and scales supports a range of strategies and representations.",
+        "Extensive, complementary, and redundant spatial information supports multiple strategies and representations across much of the environment."
+      ],
+      "fields": []
+    },
+    {
+      "id": "d_fam",
+      "groupId": "g_env",
+      "label": "Familiarity",
+      "type": "continuum",
+      "anchors": [
+        "Novel",
+        "Familiar"
+      ],
+      "definition": "The extent to which participants already know the environment, recognize it as an existing place, or can use familiar spatial schemas or elements.",
+      "anchorNotes": [],
+      "fields": []
+    },
+    {
+      "id": "d_learnstruct",
+      "groupId": "g_learn",
+      "label": "Learning Structure",
+      "type": "continuum",
+      "anchors": [
+        "Constrained",
+        "Open-ended"
+      ],
+      "definition": "The extent to which exposure during learning follows predetermined paths, locations, or sequences versus allowing relatively open exploration.",
+      "anchorNotes": [],
+      "fields": []
+    },
+    {
+      "id": "d_scaffold",
+      "groupId": "g_learn",
+      "label": "Scaffolding",
+      "type": "continuum",
+      "anchors": [
+        "Minimal",
+        "Extensive"
+      ],
+      "definition": "The extent to which learning is supported through staged exposure, graduated difficulty, instructions, practice, or other supports.",
+      "anchorNotes": [],
+      "fields": []
+    },
+    {
+      "id": "d_guidance",
+      "groupId": "g_learn",
+      "label": "Guided/Unguided",
+      "type": "continuum",
+      "anchors": [
+        "Unguided",
+        "Guided"
+      ],
+      "definition": "The extent to which explicit guidance directs participants through the environment, independently of how constrained or open the learning structure is.",
+      "anchorNotes": [],
+      "fields": []
+    },
+    {
+      "id": "d_tools",
+      "groupId": "g_learn",
+      "label": "Tools Available/Unavailable",
+      "type": "continuum",
+      "anchors": [
+        "None",
+        "Many"
+      ],
+      "definition": "The availability of additional aids to acquire environmental knowledge, such as maps, compasses, directions, beacons, or alternative views.",
+      "anchorNotes": [],
+      "fields": []
+    },
+    {
+      "id": "d_perspective",
+      "groupId": "g_task",
+      "label": "Perspective",
+      "type": "multi",
+      "anchors": [
+        "Navigator-level",
+        "Bird’s-eye"
+      ],
+      "definition": "The viewpoint from which spatial knowledge must be accessed or expressed, including ground-level and survey perspectives and transformations between them.",
+      "anchorNotes": [],
+      "fields": []
+    },
+    {
+      "id": "d_refframe",
+      "groupId": "g_task",
+      "label": "Reference Frame",
+      "type": "multi",
+      "anchors": [
+        "Egocentric",
+        "Allocentric"
+      ],
+      "definition": "The coordinate system in which spatial information must be represented or reported, relative to the navigator or to the environment.",
+      "anchorNotes": [],
+      "fields": []
+    },
+    {
+      "id": "d_knowledge",
+      "groupId": "g_task",
+      "label": "Landmark/Route/Survey Knowledge",
+      "type": "multi",
+      "anchors": [
+        "Landmark",
+        "Route",
+        "Survey"
+      ],
+      "definition": "The type or types of spatial knowledge primarily assessed by the task. Multiple types may be probed within a single VEP.",
+      "anchorNotes": [],
+      "fields": []
+    },
+    {
+      "id": "d_dynamic",
+      "groupId": "g_task",
+      "label": "Static/Dynamic",
+      "type": "continuum",
+      "anchors": [
+        "Static",
+        "Dynamic"
+      ],
+      "definition": "The extent to which the task involves stationary judgments versus active movement or changing spatial information.",
+      "anchorNotes": [],
+      "fields": []
+    },
+    {
+      "id": "d_realism",
+      "groupId": "g_interaction",
+      "label": "Realism",
+      "type": "continuum",
+      "anchors": [
+        "Low",
+        "High"
+      ],
+      "definition": "The extent to which the virtual environment is rendered or behaves like a plausible real environment. Greater realism is not necessarily preferable for a given research purpose.",
+      "anchorNotes": [],
+      "fields": []
+    },
+    {
+      "id": "d_immersion",
+      "groupId": "g_interaction",
+      "label": "Immersion",
+      "type": "continuum",
+      "anchors": [
+        "Low",
+        "High"
+      ],
+      "definition": "The extent to which the display and interaction system surround the participant and support sensory engagement with the virtual environment.",
+      "anchorNotes": [],
+      "fields": []
+    },
+    {
+      "id": "d_motor",
+      "groupId": "g_interaction",
+      "label": "Motor Interface",
+      "type": "multi",
+      "anchors": [
+        "Passive viewing",
+        "Keyboard / mouse",
+        "Joystick / gamepad",
+        "Hand-held VR controller",
+        "Specialized simulator",
+        "Body / head movement",
+        "Physical locomotion",
+        "Gaze / BCI",
+        "Other"
+      ],
+      "definition": "The physical device or action through which participants generate or control simulated movement. Passive exposure may require no control. Multiple interfaces can be present.",
+      "anchorNotes": [],
+      "fields": []
+    },
+    {
+      "id": "d_locomotion_mode",
+      "groupId": "g_interaction",
+      "label": "Mode of Locomotion",
+      "type": "multi",
+      "anchors": [
+        "Walking / running",
+        "Cycling",
+        "Driving / riding",
+        "Flying",
+        "Swimming",
+        "Teleportation",
+        "Other",
+        "No locomotion"
+      ],
+      "definition": "How movement is instantiated in the virtual environment, independently of the physical actions or devices that control it. Modes may differ in dynamics and constraints.",
+      "anchorNotes": [],
+      "fields": []
+    },
+    {
+      "id": "d_selfmotion",
+      "groupId": "g_interaction",
+      "label": "Self-Motion Cues",
+      "type": "multi",
+      "anchors": [
+        "Visual",
+        "Vestibular",
+        "Proprioceptive",
+        "Auditory",
+        "Haptic"
+      ],
+      "definition": "Sensory information available to estimate changes in position or orientation. Availability and correspondence may be manipulated even with the same motor interface and mode of locomotion.",
+      "anchorNotes": [],
+      "fields": []
+    },
+    {
+      "id": "d_deploy",
+      "groupId": "g_secondary",
+      "label": "Ease of Deployment",
+      "type": "evidence",
+      "anchors": [],
+      "definition": "Practical considerations affecting deployment, such as access, hardware, installation, training, administration time, maintenance, and population-specific constraints.",
+      "anchorNotes": [],
+      "fields": [
+        {
+          "id": "availability",
+          "label": "Availability / access"
+        },
+        {
+          "id": "requirements",
+          "label": "Hardware / software requirements"
+        },
+        {
+          "id": "setup",
+          "label": "Setup / technical support"
+        },
+        {
+          "id": "burden",
+          "label": "Administration time / burden"
+        },
+        {
+          "id": "constraints",
+          "label": "Other practical constraints"
+        },
+        {
+          "id": "source",
+          "label": "Source / notes"
+        }
+      ]
+    },
+    {
+      "id": "d_psych",
+      "groupId": "g_secondary",
+      "label": "Psychometric Properties",
+      "type": "evidence",
+      "anchors": [],
+      "definition": "Measurement quality of specific outcome measures in particular populations and contexts, including reliability, normative data, sensitivity, and validity evidence. Evidence is reported rather than reduced to a single score.",
+      "anchorNotes": [],
+      "fields": [
+        {
+          "id": "outcome",
+          "label": "Outcome measure"
+        },
+        {
+          "id": "population",
+          "label": "Population / sample / protocol"
+        },
+        {
+          "id": "reliability",
+          "label": "Reliability (e.g., test–retest, internal consistency)"
+        },
+        {
+          "id": "validity",
+          "label": "Validity evidence / intended inference"
+        },
+        {
+          "id": "sensitivity",
+          "label": "Sensitivity / floor and ceiling effects"
+        },
+        {
+          "id": "norms",
+          "label": "Normative data"
+        },
+        {
+          "id": "source",
+          "label": "Citation / DOI / source"
+        },
+        {
+          "id": "notes",
+          "label": "Additional qualifications"
+        }
+      ]
+    }
+  ],
+  "paradigms": [
+    {
+      "id": "p_silcton",
+      "name": "Virtual Silcton",
+      "color": "#D95B2B",
+      "summary": "A desktop virtual environment modeled on a real college campus. In the standard procedure, people follow arrows along two main routes, learning four named buildings on each, then two routes that connect them. They then point to the buildings from each location and arrange overhead views of them into a map. Ranges and multiple answers include published variations, such as free exploration and immersive VR.",
+      "source": "Weisberg, S. M., Schinazi, V. R., Newcombe, N. S., Shipley, T. F., & Epstein, R. A. (2014). Variations in cognitive maps: Understanding individual differences in navigation. https://doi.org/10.1037/a0035261"
+    }
+  ],
+  "values": {
+    "p_silcton": {
+      "d_purpose": {
+        "min": 4,
+        "max": 7
+      },
+      "d_fam": 2,
+      "d_learnstruct": {
+        "min": 2,
+        "max": 7
+      },
+      "d_scaffold": 5,
+      "d_guidance": {
+        "min": 1,
+        "max": 7
+      },
+      "d_tools": 3,
+      "d_perspective": [
+        0,
+        1
+      ],
+      "d_knowledge": [
+        1,
+        2
+      ],
+      "d_dynamic": {
+        "min": 1,
+        "max": 4
+      },
+      "d_immersion": {
+        "min": 1,
+        "max": 7
+      },
+      "d_scale": 1,
+      "d_complex": 2,
+      "d_cue": 3,
+      "d_refframe": [
+        0,
+        1
+      ],
+      "d_realism": 7,
+      "d_motor": [
+        0,
+        1,
+        2,
+        3,
+        6
+      ],
+      "d_locomotion_mode": [
+        0
+      ],
+      "d_selfmotion": [
+        0,
+        1,
+        2
+      ]
+    }
+  },
+  "evidence": {
+    "p_silcton": {
+      "d_deploy": [
+        {
+          "availability": "Distributed through web and standalone versions. Has been administered online and in person.",
+          "requirements": "Standard computer with keyboard and mouse. Immersive versions need a headset or CAVE, and some use an omnidirectional treadmill.",
+          "source": "Weisberg & Schinazi (2026)"
+        }
+      ],
+      "d_psych": [
+        {
+          "outcome": "Pointing error (within-route and between-route trials) and model-building accuracy (bidimensional regression)",
+          "population": "Mostly undergraduates and young adults. Also used with children and adolescents aged 8–16 (Nazareth et al., 2018).",
+          "validity": "Performance correlates with performance on other virtual paradigms and in a real-world environment (Lader et al., 2025). Between-route pointing and model building relate to self-reported sense of direction (Weisberg et al., 2014).",
+          "source": "Weisberg & Schinazi (2026), Table 1"
+        }
+      ]
+    }
+  },
+  "migrationNote": "Illustrative example placements only. Purpose (Procedural–Functional) is modeled as a continuous 1–7 axis; Perspective and Reference Frame use discrete categories."
+}

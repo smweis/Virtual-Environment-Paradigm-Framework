@@ -1,34 +1,27 @@
-import { Eye, Plus, Trash2 } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 import { PALETTE, type Paradigm, type VepfState } from '../lib/vepf.ts';
 
 interface ParadigmsViewProps {
   state: VepfState;
-  onAddParadigm: () => void;
   onUpdateParadigm: (paradigmId: string, patch: Partial<Pick<Paradigm, 'name' | 'color'>>) => void;
   onDeleteParadigm: (paradigm: Paradigm) => void;
-  onViewProfile: (paradigmId: string) => void;
 }
 
 export function ParadigmsView({
   state,
-  onAddParadigm,
   onUpdateParadigm,
   onDeleteParadigm,
-  onViewProfile,
 }: ParadigmsViewProps) {
   return (
     <section className="rounded-lg border border-rule bg-surface p-6">
+      <p className="mb-5 max-w-[75ch] text-sm leading-relaxed text-muted">
+        Rename, recolor or remove paradigms here. To change the answers of one, open it on the site,
+        choose “Start a new paradigm from this one”, keep the name, and submit the new version.
+        Merging its pull request replaces the old one.
+      </p>
       {state.paradigms.length === 0 ? (
         <div className="rounded-md border border-dashed border-rule-strong p-8 text-center">
-          <p className="text-sm text-muted">No paradigms added yet.</p>
-          <button
-            type="button"
-            onClick={onAddParadigm}
-            className="mt-4 inline-flex items-center gap-1.5 rounded-md bg-accent px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-accent-hover"
-          >
-            <Plus className="h-4 w-4" aria-hidden="true" />
-            Add paradigm
-          </button>
+          <p className="text-sm text-muted">The library is empty.</p>
         </div>
       ) : (
         <div className="divide-y divide-rule">
@@ -76,14 +69,6 @@ export function ParadigmsView({
                 <span className="min-w-[120px] text-right font-mono text-xs text-muted tabular-nums">
                   {placedCount} placed · {evidenceCount} evid.
                 </span>
-                <button
-                  type="button"
-                  onClick={() => onViewProfile(p.id)}
-                  className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-rule-strong bg-surface px-2.5 py-1.5 text-xs font-semibold text-ink whitespace-nowrap transition-colors hover:border-accent hover:bg-band-accent"
-                >
-                  <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-                  Display
-                </button>
                 <button
                   type="button"
                   onClick={() => onDeleteParadigm(p)}

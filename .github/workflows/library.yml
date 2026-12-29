@@ -1,0 +1,54 @@
+# Paradigms are submitted as issues. Each one becomes a pull request: merging it adds the paradigm
+# to the library, and publish.yml then updates the site.
+name: Library submissions
+
+on:
+  issues:
+    types: [opened, edited]
+  push:
+    branches: [main]
+    paths: [vepf-config.json]
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+
+jobs:
+  propose:
+    if: github.event_name == 'issues' && contains(github.event.issue.body, '#/s/')
+    runs-on: ubuntu-latest
+    concurrency:
+      group: submission-${{ github.event.issue.number }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: bash scripts/submissions.sh propose
+        env:
+          ISSUE: ${{ github.event.issue.number }}
+          # Passed as data, never as part of a command, because anyone can write an issue.
+          SUBMISSION: ${{ github.event.issue.body }}
+
+  # All submissions change the same file, so merging one can put the others out of date.
+  refresh:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: refresh
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: bash scripts/submissions.sh refresh

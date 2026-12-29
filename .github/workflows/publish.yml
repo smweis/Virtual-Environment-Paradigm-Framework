@@ -1,0 +1,68 @@
+# Rebuilds and publishes the website whenever something changes on main.
+name: Publish website
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      pages: ${{ steps.pages.outputs.ready }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # Older versions of the framework are read from the history.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+
+      # A brand-new copy has Pages turned off. Explain that instead of failing.
+      - name: Check that GitHub Pages is on
+        id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if type=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type 2>error.txt); then
+            if [ "$type" = "workflow" ]; then
+              echo "ready=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          elif ! grep -q "HTTP 404" error.txt; then
+            cat error.txt
+            exit 1
+          fi
+          echo "::warning::Not published yet. Open Settings > Pages, set Source to GitHub Actions, then run this workflow again."
+
+      - uses: actions/upload-pages-artifact@v5
+        if: steps.pages.outputs.ready == 'true'
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    if: needs.build.outputs.pages == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

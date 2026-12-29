@@ -37,6 +37,10 @@ export interface Paradigm {
   id: string;
   name: string;
   color: string;
+  /** What the paradigm is, in a sentence or two. */
+  summary?: string;
+  /** Citation, DOI or web address. */
+  source?: string;
 }
 
 export type EvidenceRecord = Record<string, string>;
@@ -57,8 +61,6 @@ export interface VepfState {
   legacySnapshot?: unknown;
   priorContinuousPlacements?: Record<string, Record<string, DimensionValue>>;
 }
-
-export const STORAGE_KEY = 'vepf-v4-state';
 
 export const SECTIONS: Record<SectionKey, string> = {
   purpose: 'Purpose',
@@ -215,297 +217,6 @@ export function makeDimension(
   fields: EvidenceField[] = [],
 ): Dimension {
   return { id, groupId, label, type, anchors, definition, anchorNotes, fields };
-}
-
-export function defaultState(): VepfState {
-  const groups: Group[] = [
-    { id: 'g_purpose', name: 'Purpose', section: 'purpose' },
-    { id: 'g_env', name: 'Properties of the Environment', section: 'core' },
-    { id: 'g_learn', name: 'Properties of the Learning Procedure', section: 'core' },
-    { id: 'g_task', name: 'Properties of the Task(s)', section: 'core' },
-    { id: 'g_interaction', name: 'Properties of the Interaction', section: 'core' },
-    { id: 'g_secondary', name: 'Secondary properties', section: 'secondary' },
-  ];
-
-  const dimensions: Dimension[] = [
-    makeDimension(
-      'd_purpose',
-      'g_purpose',
-      'Purpose',
-      'continuum',
-      ['Procedural measurement', 'Functional measurement'],
-      'The balance between isolating a specific process, strategy, or representation (procedural measurement) and evaluating successful navigation regardless of the means used (functional measurement). The intended scientific inference determines the appropriate configuration of other properties.',
-      [
-        'Strictly isolates a specific cognitive process, strategy, or spatial representation.',
-        'Evaluates overall navigational success regardless of the strategy or means used.',
-      ],
-    ),
-    makeDimension(
-      'd_scale',
-      'g_env',
-      'Scale',
-      'ordinal',
-      ['Vista', 'Environmental', 'Geographical'],
-      'The navigationally relevant extent of the space, including whether knowledge of the space can be acquired from one viewpoint or requires moving between locations.',
-      [
-        'The space can be apprehended from a single viewpoint.',
-        'Learning the space requires moving between distinct locations.',
-        'The space exceeds what an individual can readily traverse through ordinary locomotion.',
-      ],
-    ),
-    makeDimension(
-      'd_complex',
-      'g_env',
-      'Environmental Complexity',
-      'ordinal',
-      ['Very low', 'Low', 'Moderate', 'High', 'Very high'],
-      'The extent to which the spatial organization can be readily understood or mapped onto an existing schema, versus requiring experience to learn its structure. These qualitative anchors are provisional.',
-    ),
-    makeDimension(
-      'd_cue',
-      'g_env',
-      'Cue Richness',
-      'ordinal',
-      ['Minimal', 'Low', 'Moderate', 'High', 'Very high'],
-      'The range of navigational strategies and spatial representations afforded by the available cues, rather than their abundance or diversity alone.',
-      [
-        'Few or no distinctive environmental cues provide reliable spatial information.',
-        'Cues provide limited spatial information and support a narrow range of navigational strategies or representations.',
-        'Multiple sources of spatial information enable alternative strategies or representations.',
-        'Complementary spatial information across locations and scales supports a range of strategies and representations.',
-        'Extensive, complementary, and redundant spatial information supports multiple strategies and representations across much of the environment.',
-      ],
-    ),
-    makeDimension(
-      'd_fam',
-      'g_env',
-      'Familiarity',
-      'continuum',
-      ['Novel', 'Familiar'],
-      'The extent to which participants already know the environment, recognize it as an existing place, or can use familiar spatial schemas or elements.',
-    ),
-    makeDimension(
-      'd_learnstruct',
-      'g_learn',
-      'Learning Structure',
-      'continuum',
-      ['Constrained', 'Open-ended'],
-      'The extent to which exposure during learning follows predetermined paths, locations, or sequences versus allowing relatively open exploration.',
-    ),
-    makeDimension(
-      'd_scaffold',
-      'g_learn',
-      'Scaffolding',
-      'continuum',
-      ['Minimal', 'Extensive'],
-      'The extent to which learning is supported through staged exposure, graduated difficulty, instructions, practice, or other supports.',
-    ),
-    makeDimension(
-      'd_guidance',
-      'g_learn',
-      'Guided/Unguided',
-      'continuum',
-      ['Unguided', 'Guided'],
-      'The extent to which explicit guidance directs participants through the environment, independently of how constrained or open the learning structure is.',
-    ),
-    makeDimension(
-      'd_tools',
-      'g_learn',
-      'Tools Available/Unavailable',
-      'continuum',
-      ['None', 'Many'],
-      'The availability of additional aids to acquire environmental knowledge, such as maps, compasses, directions, beacons, or alternative views.',
-    ),
-    makeDimension(
-      'd_perspective',
-      'g_task',
-      'Perspective',
-      'multi',
-      ['Navigator-level', 'Bird’s-eye'],
-      'The viewpoint from which spatial knowledge must be accessed or expressed, including ground-level and survey perspectives and transformations between them.',
-    ),
-    makeDimension(
-      'd_refframe',
-      'g_task',
-      'Reference Frame',
-      'multi',
-      ['Egocentric', 'Allocentric'],
-      'The coordinate system in which spatial information must be represented or reported, relative to the navigator or to the environment.',
-    ),
-    makeDimension(
-      'd_knowledge',
-      'g_task',
-      'Landmark/Route/Survey Knowledge',
-      'multi',
-      ['Landmark', 'Route', 'Survey'],
-      'The type or types of spatial knowledge primarily assessed by the task. Multiple types may be probed within a single VEP.',
-    ),
-    makeDimension(
-      'd_dynamic',
-      'g_task',
-      'Static/Dynamic',
-      'continuum',
-      ['Static', 'Dynamic'],
-      'The extent to which the task involves stationary judgments versus active movement or changing spatial information.',
-    ),
-    makeDimension(
-      'd_realism',
-      'g_interaction',
-      'Realism',
-      'continuum',
-      ['Low', 'High'],
-      'The extent to which the virtual environment is rendered or behaves like a plausible real environment. Greater realism is not necessarily preferable for a given research purpose.',
-    ),
-    makeDimension(
-      'd_immersion',
-      'g_interaction',
-      'Immersion',
-      'continuum',
-      ['Low', 'High'],
-      'The extent to which the display and interaction system surround the participant and support sensory engagement with the virtual environment.',
-    ),
-    makeDimension(
-      'd_motor',
-      'g_interaction',
-      'Motor Interface',
-      'multi',
-      [
-        'Passive viewing',
-        'Keyboard / mouse',
-        'Joystick / gamepad',
-        'Hand-held VR controller',
-        'Specialized simulator',
-        'Body / head movement',
-        'Physical locomotion',
-        'Gaze / BCI',
-        'Other',
-      ],
-      'The physical device or action through which participants generate or control simulated movement. Passive exposure may require no control. Multiple interfaces can be present.',
-    ),
-    makeDimension(
-      'd_locomotion_mode',
-      'g_interaction',
-      'Mode of Locomotion',
-      'multi',
-      [
-        'Walking / running',
-        'Cycling',
-        'Driving / riding',
-        'Flying',
-        'Swimming',
-        'Teleportation',
-        'Other',
-        'No locomotion',
-      ],
-      'How movement is instantiated in the virtual environment, independently of the physical actions or devices that control it. Modes may differ in dynamics and constraints.',
-    ),
-    makeDimension(
-      'd_selfmotion',
-      'g_interaction',
-      'Self-Motion Cues',
-      'multi',
-      ['Visual', 'Vestibular', 'Proprioceptive', 'Auditory', 'Haptic'],
-      'Sensory information available to estimate changes in position or orientation. Availability and correspondence may be manipulated even with the same motor interface and mode of locomotion.',
-    ),
-    makeDimension(
-      'd_deploy',
-      'g_secondary',
-      'Ease of Deployment',
-      'evidence',
-      [],
-      'Practical considerations affecting deployment, such as access, hardware, installation, training, administration time, maintenance, and population-specific constraints.',
-      [],
-      [
-        fld('availability', 'Availability / access'),
-        fld('requirements', 'Hardware / software requirements'),
-        fld('setup', 'Setup / technical support'),
-        fld('burden', 'Administration time / burden'),
-        fld('constraints', 'Other practical constraints'),
-        fld('source', 'Source / notes'),
-      ],
-    ),
-    makeDimension(
-      'd_psych',
-      'g_secondary',
-      'Psychometric Properties',
-      'evidence',
-      [],
-      'Measurement quality of specific outcome measures in particular populations and contexts, including reliability, normative data, sensitivity, and validity evidence. Evidence is reported rather than reduced to a single score.',
-      [],
-      [
-        fld('outcome', 'Outcome measure'),
-        fld('population', 'Population / sample / protocol'),
-        fld('reliability', 'Reliability (e.g., test–retest, internal consistency)'),
-        fld('validity', 'Validity evidence / intended inference'),
-        fld('sensitivity', 'Sensitivity / floor and ceiling effects'),
-        fld('norms', 'Normative data'),
-        fld('source', 'Citation / DOI / source'),
-        fld('notes', 'Additional qualifications'),
-      ],
-    ),
-  ];
-
-  const paradigms: Paradigm[] = [
-    { id: 'p_silcton', name: 'Virtual Silcton', color: PALETTE[0] },
-    { id: 'p_space', name: 'SPACE', color: PALETTE[1] },
-    { id: 'p_shq', name: 'Sea Hero Quest', color: PALETTE[2] },
-  ];
-
-  const values: Record<string, Record<string, DimensionValue>> = {
-    p_silcton: {
-      d_purpose: { min: 2, max: 5 },
-      d_fam: 2,
-      d_learnstruct: { min: 2, max: 7 },
-      d_scaffold: 5,
-      d_guidance: { min: 1, max: 7 },
-      d_tools: 3,
-      d_perspective: [0, 1],
-      d_knowledge: [1, 2],
-      d_dynamic: { min: 1, max: 4 },
-      d_immersion: { min: 1, max: 7 },
-    },
-    p_space: {
-      d_purpose: 3,
-      d_fam: 1,
-      d_learnstruct: 2,
-      d_scaffold: 6,
-      d_guidance: 6,
-      d_tools: 4,
-      d_perspective: [0, 1],
-      d_refframe: [0, 1],
-      d_knowledge: [0, 1, 2],
-      d_dynamic: { min: 2, max: 5 },
-      d_immersion: 1,
-    },
-    p_shq: {
-      d_purpose: 6,
-      d_fam: 1,
-      d_learnstruct: 4,
-      d_scaffold: 4,
-      d_guidance: 3,
-      d_tools: 4,
-      d_knowledge: [1, 2],
-      d_dynamic: 6,
-      d_immersion: 1,
-    },
-  };
-
-  return {
-    schemaVersion: 4,
-    classificationRevision: 'discrete-v1',
-    title: 'Virtual Environment Paradigm Framework',
-    comparisonTitle: 'Comparative paradigm profiles',
-    subtitle:
-      'Illustrative placements are schematic rather than quantitative. Empty tracks indicate dimensions not yet classified.',
-    note: '',
-    groups,
-    dimensions,
-    paradigms,
-    values,
-    evidence: {},
-    migrationNote:
-      'Illustrative example placements only. Purpose (Procedural–Functional) is modeled as a continuous 1–7 axis; Perspective and Reference Frame use discrete categories.',
-  };
 }
 
 function asString(v: unknown, fallback = ''): string {
@@ -736,6 +447,8 @@ export function validateV4(input: unknown): VepfState {
     id: p.id as string,
     name: asString(p.name, 'Unnamed paradigm'),
     color: isHex(p.color) ? p.color : PALETTE[i % PALETTE.length],
+    ...(asString(p.summary) ? { summary: asString(p.summary) } : {}),
+    ...(asString(p.source) ? { source: asString(p.source) } : {}),
   }));
 
   const rawValues = (raw.values ?? {}) as Record<string, Record<string, unknown>>;
@@ -786,7 +499,8 @@ export function validateV4(input: unknown): VepfState {
   };
 }
 
-export function migrateV3(input: unknown): VepfState {
+/** Maps a v3 file onto `base`, which supplies the current groups and dimensions. */
+export function migrateV3(input: unknown, base: VepfState): VepfState {
   if (!input || typeof input !== 'object' || Array.isArray(input)) {
     throw new Error('Unrecognized configuration format.');
   }
@@ -809,7 +523,7 @@ export function migrateV3(input: unknown): VepfState {
   validIds(oldDimsArr, 'dimension');
   validIds(oldParadigmsArr, 'paradigm');
 
-  const s = defaultState();
+  const s = deepClone(base);
   s.paradigms = oldParadigmsArr.map((p, i) => ({
     id: p.id as string,
     name: asString(p.name, 'Unnamed paradigm'),
@@ -877,11 +591,11 @@ export function migrateV3(input: unknown): VepfState {
   return validateV4(s);
 }
 
-export function loadImportedConfig(raw: unknown): VepfState {
+export function loadImportedConfig(raw: unknown, base: VepfState): VepfState {
   if (raw && typeof raw === 'object' && (raw as { schemaVersion?: unknown }).schemaVersion === 4) {
     return validateV4(raw);
   }
-  return migrateV3(raw);
+  return migrateV3(raw, base);
 }
 
 export function downloadBlob(name: string, blob: Blob): void {
